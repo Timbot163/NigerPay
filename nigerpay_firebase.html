@@ -1,0 +1,3491 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NigerPay — Маркетплейс цифровых товаров (0% комиссия)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Firebase v10 Compat SDK (CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
+
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-elev: #111827;
+      --bg-card: #151e2e;
+      --bg-card-hover: #1b263b;
+      --bg-input: #0d1320;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --accent: #6366f1;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f6fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-input: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.2);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-soft: rgba(5, 150, 105, 0.12);
+      --accent: #4f46e5;
+      --accent-soft: rgba(79, 70, 229, 0.12);
+      --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    img { max-width: 100%; display: block; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .anim-fade { animation: fadeUp 0.28s var(--transition) both; }
+    .anim-pop { animation: popIn 0.22s var(--transition) both; }
+
+    .container { max-width: 1320px; margin: 0 auto; padding: 0 20px; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: color-mix(in srgb, var(--bg-elev) 84%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 68px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+    }
+    .nav-search {
+      flex: 1;
+      max-width: 440px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .nav-search input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 38px 9px 36px;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .nav-search input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .nav-search .search-ico {
+      position: absolute;
+      left: 12px;
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 13.5px;
+      transition: all var(--transition);
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 35%, transparent); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover:not(:disabled) { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-ghost { background: transparent; color: var(--text-muted); border-color: var(--border); }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-card-hover); color: var(--text); border-color: var(--border-strong); }
+    .btn-soft { background: var(--bg-card); color: var(--text); border-color: var(--border); }
+    .btn-soft:hover:not(:disabled) { background: var(--bg-card-hover); border-color: var(--border-strong); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+    .btn-danger:hover:not(:disabled) { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 8px; }
+    .btn-lg { padding: 12px 22px; font-size: 15px; border-radius: 12px; }
+    .btn-icon { width: 38px; height: 38px; padding: 0; border-radius: 10px; position: relative; }
+
+    .badge-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 99px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--bg-elev);
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .form-label { font-size: 12.5px; font-weight: 600; color: var(--text-muted); display: flex; justify-content: space-between; align-items: center; }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+    .textarea { min-height: 96px; resize: vertical; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .grid-products {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+      gap: 16px;
+    }
+    .grid-kpi {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .kpi-val { font-size: 24px; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: -0.02em; }
+
+    /* Product Card */
+    .product-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      cursor: pointer;
+      position: relative;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+      box-shadow: var(--shadow-lg);
+    }
+    .product-thumb {
+      aspect-ratio: 16 / 10;
+      background: var(--bg-input);
+      position: relative;
+      overflow: hidden;
+    }
+    .product-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .product-card:hover .product-thumb img { transform: scale(1.05); }
+    .product-thumb-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      color: var(--text-dim);
+      background: radial-gradient(circle at top right, var(--accent-soft), var(--bg-input));
+    }
+    .discount-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+    }
+    .stock-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(9, 13, 22, 0.78);
+      backdrop-filter: blur(6px);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+    .product-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .product-cat {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .product-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .product-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .price-block { display: flex; flex-direction: column; }
+    .price-old { font-size: 12px; color: var(--text-dim); text-decoration: line-through; font-family: 'JetBrains Mono', monospace; }
+    .price-now { font-size: 17px; font-weight: 800; color: var(--primary); font-family: 'JetBrains Mono', monospace; }
+    .seller-mini { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-muted); }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 99px;
+      object-fit: cover;
+      background: linear-gradient(135deg, var(--accent), var(--primary));
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .avatar-sm { width: 22px; height: 22px; font-size: 10px; }
+    .avatar-lg { width: 76px; height: 76px; font-size: 28px; }
+
+    /* Hero & Sections */
+    .hero {
+      margin: 22px 0 28px;
+      padding: 34px 32px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.22), transparent 45%),
+                  radial-gradient(circle at 15% 80%, rgba(99, 102, 241, 0.22), transparent 45%),
+                  var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .hero h1 { font-size: clamp(24px, 3.2vw, 36px); font-weight: 800; line-height: 1.18; letter-spacing: -0.025em; margin-bottom: 10px; }
+    .hero p { color: var(--text-muted); max-width: 600px; font-size: 15px; margin-bottom: 20px; }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 30px 0 14px;
+    }
+    .section-title { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+
+    .cat-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 15px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all var(--transition);
+    }
+    .cat-pill:hover, .cat-pill.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .cat-count { font-size: 11px; color: var(--text-dim); background: var(--bg-input); padding: 2px 7px; border-radius: 99px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 9px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .tab-btn:hover { background: var(--bg-card-hover); color: var(--text); }
+    .tab-btn.active { background: var(--primary-soft); color: var(--primary); }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .pill-green { background: var(--primary-soft); color: var(--primary); }
+    .pill-indigo { background: var(--accent-soft); color: var(--accent); }
+    .pill-amber { background: var(--warning-soft); color: var(--warning); }
+    .pill-red { background: var(--danger-soft); color: var(--danger); }
+    .pill-gray { background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-dim); background: var(--bg-input); font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: color-mix(in srgb, var(--bg-card-hover) 55%, transparent); }
+
+    /* Product Detail Layout */
+    .product-detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
+      gap: 24px;
+      margin-top: 20px;
+      align-items: start;
+    }
+    .gallery-main {
+      aspect-ratio: 16 / 10;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+    .gallery-main img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-thumbs { display: flex; gap: 10px; margin-top: 10px; overflow-x: auto; }
+    .gallery-thumb {
+      width: 78px;
+      height: 54px;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+      opacity: 0.7;
+      transition: all var(--transition);
+    }
+    .gallery-thumb.active, .gallery-thumb:hover { border-color: var(--primary); opacity: 1; }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Chat Messenger */
+    .chat-layout {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      height: calc(100vh - 130px);
+      min-height: 520px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-top: 18px;
+    }
+    .chat-sidebar {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-elev);
+      overflow: hidden;
+    }
+    .chat-list { overflow-y: auto; flex: 1; }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .chat-item:hover { background: var(--bg-card-hover); }
+    .chat-item.active { background: var(--primary-soft); border-left: 3px solid var(--primary); }
+    .chat-main { display: flex; flex-direction: column; overflow: hidden; background: var(--bg-card); }
+    .chat-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-elev);
+    }
+    .chat-product-bar {
+      padding: 9px 18px;
+      background: var(--bg-input);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg-row { display: flex; flex-direction: column; max-width: 74%; }
+    .msg-row.me { align-self: flex-end; align-items: flex-end; }
+    .msg-row.them { align-self: flex-start; align-items: flex-start; }
+    .msg-row.system { align-self: center; max-width: 90%; width: 100%; align-items: center; }
+    .msg-bubble {
+      padding: 10px 14px;
+      border-radius: 14px;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .msg-row.me .msg-bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+    .msg-row.them .msg-bubble { background: var(--bg-input); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg-system-card {
+      background: linear-gradient(135deg, var(--primary-soft), var(--accent-soft));
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      text-align: center;
+      max-width: 520px;
+    }
+    .msg-time { font-size: 10.5px; color: var(--text-dim); margin-top: 3px; }
+    .chat-composer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elev);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-lg);
+      padding: 22px;
+      animation: popIn 0.2s var(--transition);
+    }
+    .modal-box.wide { max-width: 720px; }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title { font-size: 18px; font-weight: 800; }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 300;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+      width: calc(100vw - 32px);
+      pointer-events: none;
+    }
+    .toast {
+      pointer-events: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px 15px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      animation: fadeUp 0.22s ease;
+    }
+    .toast.error { border-left-color: var(--danger); }
+    .toast.warn { border-left-color: var(--warning); }
+    .toast.info { border-left-color: var(--accent); }
+
+    /* Dropdown */
+    .dropdown { position: relative; }
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 220px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 13px;
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      display: none;
+      z-index: 120;
+    }
+    .dropdown-menu.open { display: block; animation: popIn 0.16s ease; }
+    .dropdown-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: 500;
+      color: var(--text);
+      text-align: left;
+    }
+    .dropdown-item:hover { background: var(--bg-card-hover); }
+
+    /* Mobile nav */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 95;
+      background: var(--bg-elev);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px;
+      justify-content: space-around;
+    }
+    .mobile-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      padding: 5px 8px;
+      position: relative;
+    }
+    .mobile-nav-btn.active { color: var(--primary); font-weight: 700; }
+
+    /* Utilities */
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 6px; }
+    .gap-2 { gap: 10px; }
+    .gap-3 { gap: 16px; }
+    .mt-1 { margin-top: 6px; }
+    .mt-2 { margin-top: 12px; }
+    .mt-3 { margin-top: 20px; }
+    .mb-2 { margin-bottom: 12px; }
+    .text-muted { color: var(--text-muted); }
+    .text-dim { color: var(--text-dim); }
+    .text-primary { color: var(--primary); }
+    .text-danger { color: var(--danger); }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .empty-state {
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+    .stars { color: #fbbf24; letter-spacing: 1px; }
+    .img-preview-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .img-preview-item {
+      position: relative;
+      width: 72px;
+      height: 56px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .img-preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .img-preview-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 99px;
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    main#app-main { padding-bottom: 70px; min-height: calc(100vh - 140px); }
+    footer.site-footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      color: var(--text-dim);
+      font-size: 13px;
+      margin-top: 40px;
+    }
+
+    @media (max-width: 900px) {
+      .product-detail-grid { grid-template-columns: 1fr; }
+      .chat-layout { grid-template-columns: 1fr; height: calc(100vh - 165px); }
+      .chat-layout.has-active .chat-sidebar { display: none; }
+      .chat-layout:not(.has-active) .chat-main { display: none; }
+    }
+    @media (max-width: 768px) {
+      .nav-search { display: none; }
+      .hide-mobile { display: none !important; }
+      .mobile-nav { display: flex; }
+      main#app-main { padding-bottom: 92px; }
+      .hero { padding: 22px 18px; }
+      .toast-stack { bottom: 72px; right: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="url(#npGrad)"/>
+          <path d="M10 25V11L19.5 21.5V11M26 11V25" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="26" cy="11" r="2.2" fill="#A7F3D0"/>
+          <defs>
+            <linearGradient id="npGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#10B981"/><stop offset="1" stop-color="#6366F1"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>NigerPay</span>
+        <span class="brand-badge">0% комиссия</span>
+      </a>
+
+      <form class="nav-search" onsubmit="handleGlobalSearch(event)">
+        <svg class="search-ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="global-search-input" type="search" placeholder="Поиск товаров, категорий, продавцов..." />
+      </form>
+
+      <div id="nav-actions" class="nav-actions"></div>
+    </div>
+  </header>
+
+  <div id="config-banner" style="display:none; background:var(--warning-soft); border-bottom:1px solid var(--warning); padding:10px 16px;">
+    <div class="container flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <strong>Требуется подключение Firebase:</strong> Вставьте ваш <code>FIREBASE_CONFIG</code> в код <code>index.html</code> или укажите его сейчас.
+      </div>
+      <button class="btn btn-sm btn-primary" onclick="openFirebaseSetupModal()">Настроить Firebase</button>
+    </div>
+  </div>
+
+  <main id="app-main" class="container"></main>
+
+  <footer class="site-footer">
+    <div class="container flex flex-wrap items-center justify-between gap-2">
+      <div><strong>NigerPay</strong> — маркетплейс цифровых товаров с комиссией <strong>0%</strong>. 100% суммы продажи получает продавец.</div>
+      <div class="flex gap-3">
+        <a href="#catalog" class="text-muted">Каталог</a>
+        <a href="#support" class="text-muted">Поддержка</a>
+        <a href="#finances" class="text-muted">Финансы</a>
+      </div>
+    </div>
+  </footer>
+
+  <nav id="mobile-nav" class="mobile-nav"></nav>
+
+  <div id="modal-backdrop" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div id="modal-box" class="modal-box">
+      <div class="modal-head">
+        <div id="modal-title" class="modal-title"></div>
+        <button class="btn btn-icon btn-ghost" onclick="closeModal()" aria-label="Закрыть">✕</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script>
+    /* =========================================================
+       1. КОНФИГУРАЦИЯ FIREBASE
+       Замените значения на данные вашего проекта Firebase Console.
+       ========================================================= */
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDLhFK0LsU6UIoZzFAx4UqGSeYzkIAQV5Q",
+      authDomain: "nigerpay-6938d.firebaseapp.com",
+      databaseURL: "https://nigerpay-6938d-default-rtdb.firebaseio.com",
+      projectId: "nigerpay-6938d",
+      storageBucket: "nigerpay-6938d.firebasestorage.app",
+      messagingSenderId: "767999346438",
+      appId: "1:767999346438:web:9b8d7aa83f92505a3d0087",
+      measurementId: "G-ZJ9MNHFZZ4"
+    };
+
+    const FUNCTIONS_REGION = "europe-west1";
+
+    function loadFirebaseConfig() {
+      if (DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY") {
+        return DEFAULT_FIREBASE_CONFIG;
+      }
+      try {
+        const saved = localStorage.getItem("nigerpay_firebase_config");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey) return parsed;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    let fbConfig = loadFirebaseConfig();
+    let app = null, auth = null, db = null, storage = null, fns = null;
+
+    if (fbConfig) {
+      app = firebase.initializeApp(fbConfig);
+      auth = firebase.auth();
+      auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+      db = firebase.firestore();
+      storage = firebase.storage();
+      fns = app.functions(FUNCTIONS_REGION);
+    } else {
+      document.getElementById("config-banner").style.display = "block";
+    }
+
+    /* =========================================================
+       2. ГЛОБАЛЬНОЕ СОСТОЯНИЕ И УТИЛИТЫ
+       ========================================================= */
+    const state = {
+      user: null,
+      profile: null,
+      isAdmin: false,
+      categories: [],
+      products: [],
+      chats: [],
+      appliedPromos: {},
+      myTickets: [],
+      ordersCache: {},
+      adminUsersCache: {},
+      unreadChatsTotal: 0,
+      prevUnreadCount: null,
+      theme: localStorage.getItem("nigerpay_theme") || "dark",
+      catalogFilters: {
+        q: "",
+        categoryId: "",
+        onlyDiscount: false,
+        inStock: false,
+        minPrice: "",
+        maxPrice: "",
+        sort: "popular"
+      },
+      unsubs: { global: [], page: [] }
+    };
+
+    document.documentElement.setAttribute("data-theme", state.theme);
+
+    const SUPPORT_REASONS = {
+      purchase_issue: "Проблемы с покупкой",
+      seller_issue: "Проблемы с продавцом",
+      account_issue: "Проблемы с аккаунтом",
+      balance_request: "Просьба о начислении средств",
+      other: "Другие вопросы"
+    };
+
+    const TICKET_STATUS_META = {
+      open: { label: "Открыто", cls: "pill-indigo" },
+      in_progress: { label: "В работе", cls: "pill-amber" },
+      resolved: { label: "Решено", cls: "pill-green" },
+      closed: { label: "Закрыто", cls: "pill-gray" }
+    };
+
+    const CATEGORY_ICONS = ["🎮", "🔑", "💎", "🛡️", "🤖", "📱", "🎨", "📚", "🎵", "⚡", "🪙", "🌐"];
+
+    function esc(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function safeUrl(url) {
+      if (!url || typeof url !== "string") return "";
+      const trimmed = url.trim();
+      return /^https?:\/\//i.test(trimmed) ? trimmed : "";
+    }
+
+    function round2(n) {
+      return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    }
+
+    function fmtMoney(n) {
+      const val = Number(n || 0);
+      return val.toLocaleString("ru-RU", { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + " ₽";
+    }
+
+    function fmtDate(ts, withTime = false) {
+      if (!ts) return "—";
+      const d = ts.toDate ? ts.toDate() : new Date(ts);
+      if (isNaN(d.getTime())) return "—";
+      return d.toLocaleString("ru-RU", withTime
+        ? { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }
+        : { day: "2-digit", month: "2-digit", year: "numeric" });
+    }
+
+    function calcDiscountedPrice(basePrice, prodDisc = 0, promoDisc = 0) {
+      const afterProd = Math.max(0, round2(Number(basePrice) * (1 - Number(prodDisc || 0) / 100)));
+      const finalPrice = Math.max(0, round2(afterProd * (1 - Number(promoDisc || 0) / 100)));
+      return { basePrice: round2(basePrice), afterProd, finalPrice };
+    }
+
+    function getBestPromoForProduct(product) {
+      if (!product) return null;
+      const direct = state.appliedPromos[product.id];
+      const sellerWide = state.appliedPromos["seller_" + product.sellerId];
+      if (direct && sellerWide) {
+        return direct.discountPercent >= sellerWide.discountPercent ? direct : sellerWide;
+      }
+      return direct || sellerWide || null;
+    }
+
+    function uuid() {
+      if (crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(680, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(980, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.24);
+      } catch (_) {}
+    }
+
+    function toast(msg, type = "success") {
+      const stack = document.getElementById("toast-stack");
+      const el = document.createElement("div");
+      el.className = "toast " + (type === "error" ? "error" : type === "warn" ? "warn" : type === "info" ? "info" : "");
+      const icon = type === "error" ? "⛔" : type === "warn" ? "⚠️" : type === "info" ? "💬" : "✅";
+      el.innerHTML = `<span>${icon}</span><div style="flex:1; font-size:13.5px;">${esc(msg)}</div>`;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        el.style.transition = "0.2s ease";
+        setTimeout(() => el.remove(), 220);
+      }, 4200);
+    }
+
+    async function callFn(name, payload = {}) {
+      if (!fns) throw new Error("Firebase не настроен");
+      try {
+        const res = await fns.httpsCallable(name)(payload);
+        return res.data;
+      } catch (err) {
+        console.error(`CF ${name} error:`, err);
+        const msg = err?.message || "Ошибка сервера";
+        throw new Error(msg.replace(/^FirebaseError:\s*/i, ""));
+      }
+    }
+
+    async function uploadImageToStorage(file, folder) {
+      if (!storage || !state.user) throw new Error("Требуется авторизация и настройка Storage");
+      if (!file.type.startsWith("image/")) throw new Error("Можно загружать только изображения");
+      if (file.size > 5 * 1024 * 1024) throw new Error("Файл слишком большой (максимум 5 МБ)");
+      const ext = (file.name.split(".").pop() || "png").replace(/[^a-zA-Z0-9]/g, "").slice(0, 6) || "png";
+      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const ref = storage.ref(`${folder}/${state.user.uid}/${fileName}`);
+      const snap = await ref.put(file, { contentType: file.type });
+      return await snap.ref.getDownloadURL();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("nigerpay_theme", state.theme);
+      document.documentElement.setAttribute("data-theme", state.theme);
+      renderNavbar();
+    }
+
+    /* =========================================================
+       3. МОДАЛЬНЫЕ ОКНА
+       ========================================================= */
+    function openModal(title, bodyHtml, { wide = false } = {}) {
+      const box = document.getElementById("modal-box");
+      box.className = "modal-box" + (wide ? " wide" : "");
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = bodyHtml;
+      document.getElementById("modal-backdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.remove("open");
+      document.getElementById("modal-body").innerHTML = "";
+    }
+
+    function openFirebaseSetupModal() {
+      const current = JSON.stringify(fbConfig || DEFAULT_FIREBASE_CONFIG, null, 2);
+      openModal("Быстрое подключение Firebase", `
+        <p class="text-muted mb-2">Вставьте объект конфигурации из <strong>Firebase Console → Project Settings → Your apps</strong> (для постоянного использования вставьте его в <code>DEFAULT_FIREBASE_CONFIG</code> внутри <code>index.html</code>).</p>
+        <div class="form-group">
+          <label class="form-label">JSON конфигурации Firebase</label>
+          <textarea id="fb-cfg-input" class="textarea mono" style="min-height:170px; font-size:12px;">${esc(current)}</textarea>
+        </div>
+        <div class="flex gap-2 justify-between">
+          <button class="btn btn-ghost" onclick="localStorage.removeItem('nigerpay_firebase_config'); location.reload();">Сбросить</button>
+          <button class="btn btn-primary" onclick="saveTempFirebaseConfig()">Сохранить и перезагрузить</button>
+        </div>
+      `);
+    }
+
+    function saveTempFirebaseConfig() {
+      try {
+        const raw = document.getElementById("fb-cfg-input").value.trim();
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) throw new Error("Неверный JSON");
+        localStorage.setItem("nigerpay_firebase_config", JSON.stringify(parsed));
+        location.reload();
+      } catch (e) {
+        toast("Некорректный JSON конфигурации: " + e.message, "error");
+      }
+    }
+
+    /* =========================================================
+       4. НАВИГАЦИЯ И ШАПКА
+       ========================================================= */
+    function renderAvatar(url, nickname, cls = "") {
+      const safe = safeUrl(url);
+      if (safe) {
+        return `<div class="avatar ${cls}"><img src="${esc(safe)}" alt="${esc(nickname)}" style="width:100%;height:100%;object-fit:cover;"></div>`;
+      }
+      const letter = (nickname || "U").trim().charAt(0).toUpperCase();
+      return `<div class="avatar ${cls}">${esc(letter)}</div>`;
+    }
+
+    function renderNavbar() {
+      const container = document.getElementById("nav-actions");
+      const themeIcon = state.theme === "dark" ? "☀️" : "🌙";
+
+      if (!state.user) {
+        container.innerHTML = `
+          <button class="btn btn-icon btn-ghost" onclick="toggleTheme()" title="Сменить тему">${themeIcon}</button>
+          <a href="#catalog" class="btn btn-ghost hide-mobile">Каталог</a>
+          <a href="#support" class="btn btn-ghost hide-mobile">Поддержка</a>
+          <button class="btn btn-soft" onclick="openAuthModal('login')">Вход</button>
+          <button class="btn btn-primary" onclick="openAuthModal('register')">Регистрация</button>
+        `;
+      } else {
+        const nick = state.profile?.nickname || state.user.displayName || "Профиль";
+        const bal = fmtMoney(state.profile?.balance || 0);
+        const unread = state.unreadChatsTotal;
+
+        container.innerHTML = `
+          <button class="btn btn-icon btn-ghost" onclick="toggleTheme()" title="Сменить тему">${themeIcon}</button>
+          <a href="#finances" class="btn btn-soft hide-mobile" title="Баланс и финансы">
+            <span class="mono text-primary" style="font-weight:800;">${esc(bal)}</span>
+          </a>
+          <a href="#chats" class="btn btn-icon btn-soft" title="Чаты">
+            💬
+            ${unread > 0 ? `<span class="badge-dot">${unread > 99 ? "99+" : unread}</span>` : ""}
+          </a>
+          <a href="#seller" class="btn btn-soft hide-mobile">Кабинет продавца</a>
+          <a href="#support" class="btn btn-icon btn-ghost hide-mobile" title="Поддержка">🛟</a>
+          ${state.isAdmin ? `<a href="#admin" class="btn btn-accent btn-sm">Админ</a>` : ""}
+          <div class="dropdown">
+            <button class="btn btn-soft" style="padding:5px 10px;" onclick="toggleUserMenu(event)">
+              ${renderAvatar(state.profile?.avatarUrl, nick, "avatar-sm")}
+              <span class="hide-mobile" style="max-width:110px;overflow:hidden;text-overflow:ellipsis;">${esc(nick)}</span>
+              <span style="font-size:10px;opacity:.7;">▼</span>
+            </button>
+            <div id="user-dropdown" class="dropdown-menu">
+              <a href="#profile/${esc(state.user.uid)}" class="dropdown-item" onclick="closeUserMenu()">👤 Мой профиль</a>
+              <a href="#seller" class="dropdown-item" onclick="closeUserMenu()">🏪 Кабинет продавца</a>
+              <a href="#finances" class="dropdown-item" onclick="closeUserMenu()">💳 Финансы (${esc(bal)})</a>
+              <a href="#chats" class="dropdown-item" onclick="closeUserMenu()">💬 Сообщения ${unread > 0 ? `(${unread})` : ""}</a>
+              <a href="#support" class="dropdown-item" onclick="closeUserMenu()">🛟 Поддержка</a>
+              ${state.isAdmin ? `<a href="#admin" class="dropdown-item" onclick="closeUserMenu()">🛡️ Админ-панель</a>` : ""}
+              <hr style="border:none;border-top:1px solid var(--border);margin:5px 0;">
+              <button class="dropdown-item text-danger" onclick="logoutUser()">🚪 Выйти</button>
+            </div>
+          </div>
+        `;
+      }
+      renderMobileNav();
+    }
+
+    function renderMobileNav() {
+      const m = document.getElementById("mobile-nav");
+      const route = (location.hash || "#home").split("/")[0];
+      const unread = state.unreadChatsTotal;
+      m.innerHTML = `
+        <a href="#home" class="mobile-nav-btn ${route === "#home" ? "active" : ""}"><span>🏠</span>Главная</a>
+        <a href="#catalog" class="mobile-nav-btn ${route === "#catalog" ? "active" : ""}"><span>🛍️</span>Каталог</a>
+        <a href="#seller" class="mobile-nav-btn ${route === "#seller" ? "active" : ""}"><span>➕</span>Продать</a>
+        <a href="#chats" class="mobile-nav-btn ${route === "#chats" ? "active" : ""}">
+          <span>💬</span>Чаты
+          ${unread > 0 ? `<span class="badge-dot" style="top:0;right:2px;">${unread}</span>` : ""}
+        </a>
+        <a href="${state.user ? "#profile/" + esc(state.user.uid) : "javascript:openAuthModal('login')"}" class="mobile-nav-btn ${route === "#profile" ? "active" : ""}"><span>👤</span>Профиль</a>
+      `;
+    }
+
+    function toggleUserMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById("user-dropdown");
+      if (menu) menu.classList.toggle("open");
+    }
+    function closeUserMenu() {
+      const menu = document.getElementById("user-dropdown");
+      if (menu) menu.classList.remove("open");
+    }
+    document.addEventListener("click", closeUserMenu);
+
+    function handleGlobalSearch(e) {
+      e.preventDefault();
+      state.catalogFilters.q = document.getElementById("global-search-input").value.trim();
+      navigate("#catalog");
+    }
+
+    function navigate(hash) {
+      if (location.hash === hash) routeApp();
+      else location.hash = hash;
+    }
+
+    /* =========================================================
+       5. ПОДПИСКИ В РЕАЛЬНОМ ВРЕМЕНИ И АВТОРИЗАЦИЯ
+       ========================================================= */
+    function clearUnsubs(scope) {
+      state.unsubs[scope].forEach(fn => { try { fn(); } catch (_) {} });
+      state.unsubs[scope] = [];
+    }
+
+    function startPublicListeners() {
+      if (!db) return;
+      const u1 = db.collection("categories").orderBy("name", "asc").onSnapshot(snap => {
+        state.categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        softRefreshView(["#home", "#catalog", "#seller", "#admin"]);
+      }, err => console.warn("categories snapshot:", err));
+
+      const u2 = db.collection("products").where("isActive", "==", true).orderBy("createdAt", "desc").limit(250).onSnapshot(snap => {
+        state.products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        softRefreshView(["#home", "#catalog", "#product", "#seller"]);
+      }, err => console.warn("products snapshot:", err));
+
+      state.unsubs.global.push(u1, u2);
+    }
+
+    function startUserListeners(uid) {
+      if (!db || !uid) return;
+      const uProfile = db.collection("users").doc(uid).onSnapshot(doc => {
+        if (doc.exists) {
+          state.profile = { id: doc.id, ...doc.data() };
+          renderNavbar();
+          softRefreshView(["#finances", "#seller", "#profile"]);
+        }
+      });
+
+      const uChats = db.collection("chats")
+        .where("participants", "array-contains", uid)
+        .orderBy("lastMessageAt", "desc")
+        .onSnapshot(snap => {
+          state.chats = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          const totalUnread = state.chats.reduce((acc, c) => acc + Number(c.unreadCount?.[uid] || 0), 0);
+          if (state.prevUnreadCount !== null && totalUnread > state.prevUnreadCount && !location.hash.startsWith("#chats")) {
+            playChime();
+            toast("У вас новое сообщение в чате!", "info");
+          }
+          state.prevUnreadCount = totalUnread;
+          state.unreadChatsTotal = totalUnread;
+          renderNavbar();
+          if (location.hash.startsWith("#chats")) renderCurrentChatSidebar();
+        }, err => console.warn("chats snapshot:", err));
+
+      const uPromos = db.collection("appliedPromos")
+        .where("buyerId", "==", uid)
+        .onSnapshot(snap => {
+          const map = {};
+          snap.docs.forEach(d => {
+            const data = d.data();
+            if (data.productId) map[data.productId] = data;
+            else if (data.sellerId) map["seller_" + data.sellerId] = data;
+          });
+          state.appliedPromos = map;
+          softRefreshView(["#product", "#catalog"]);
+        });
+
+      const uTickets = db.collection("supportTickets")
+        .where("userId", "==", uid)
+        .orderBy("updatedAt", "desc")
+        .onSnapshot(snap => {
+          state.myTickets = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          softRefreshView(["#support"]);
+        });
+
+      state.unsubs.global.push(uProfile, uChats, uPromos, uTickets);
+    }
+
+    let softRefreshTimer = null;
+    function softRefreshView(prefixes) {
+      const h = location.hash || "#home";
+      if (!prefixes.some(p => h.startsWith(p))) return;
+      clearTimeout(softRefreshTimer);
+      softRefreshTimer = setTimeout(() => {
+        const activeTag = document.activeElement?.tagName;
+        if ((h.startsWith("#chats") || h.startsWith("#support") || h.startsWith("#catalog")) && (activeTag === "INPUT" || activeTag === "TEXTAREA")) {
+          if (h.startsWith("#catalog")) renderCatalogGrid();
+          return;
+        }
+        routeApp(true);
+      }, 120);
+    }
+
+    if (auth) {
+      startPublicListeners();
+      auth.onAuthStateChanged(async user => {
+        clearUnsubs("global");
+        startPublicListeners();
+        if (user) {
+          state.user = user;
+          try {
+            const tokenRes = await user.getIdTokenResult();
+            state.isAdmin = tokenRes.claims?.admin === true;
+          } catch (_) {
+            state.isAdmin = false;
+          }
+          state.prevUnreadCount = null;
+          startUserListeners(user.uid);
+        } else {
+          state.user = null;
+          state.profile = null;
+          state.isAdmin = false;
+          state.chats = [];
+          state.appliedPromos = {};
+          state.myTickets = [];
+          state.unreadChatsTotal = 0;
+        }
+        renderNavbar();
+        routeApp();
+      });
+    } else {
+      renderNavbar();
+      routeApp();
+    }
+
+    /* =========================================================
+       6. АВТОРИЗАЦИЯ И РЕГИСТРАЦИЯ
+       ========================================================= */
+    let nickCheckTimer = null;
+
+    function openAuthModal(tab = "login") {
+      openModal("Аккаунт NigerPay", `
+        <div class="tabs" style="margin-bottom:16px;">
+          <button class="tab-btn ${tab === "login" ? "active" : ""}" onclick="openAuthModal('login')">Вход</button>
+          <button class="tab-btn ${tab === "register" ? "active" : ""}" onclick="openAuthModal('register')">Регистрация</button>
+          <button class="tab-btn ${tab === "admin" ? "active" : ""}" onclick="openAuthModal('admin')">Администратор</button>
+        </div>
+
+        ${tab === "login" ? `
+          <form onsubmit="submitUserLogin(event)">
+            <div class="form-group">
+              <label class="form-label">Никнейм</label>
+              <input id="login-nick" class="input" required placeholder="Ваш никнейм" autocomplete="username" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Пароль</label>
+              <input id="login-pass" type="password" class="input" required placeholder="••••••••" autocomplete="current-password" />
+            </div>
+            <button id="auth-submit-btn" class="btn btn-primary" style="width:100%;" type="submit">Войти по никнейму</button>
+            <p class="text-dim mt-2" style="font-size:12px;text-align:center;">Для обычных пользователей Gmail не требуется.</p>
+          </form>
+        ` : ""}
+
+        ${tab === "register" ? `
+          <form onsubmit="submitUserRegister(event)">
+            <div class="form-group">
+              <label class="form-label">
+                <span>Придумайте никнейм</span>
+                <span id="nick-status" style="font-size:11.5px;"></span>
+              </label>
+              <input id="reg-nick" class="input" required minlength="3" maxlength="24"
+                     placeholder="Например: CyberSeller_77" oninput="onNickInput(this.value)" />
+              <span class="text-dim" style="font-size:11.5px;">От 3 до 24 символов: буквы, цифры, _ или -</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Пароль</label>
+              <input id="reg-pass" type="password" class="input" required minlength="6" placeholder="Минимум 6 символов" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Повторите пароль</label>
+              <input id="reg-pass2" type="password" class="input" required minlength="6" placeholder="Повторите пароль" />
+            </div>
+            <button id="auth-submit-btn" class="btn btn-primary" style="width:100%;" type="submit">Создать аккаунт</button>
+          </form>
+        ` : ""}
+
+        ${tab === "admin" ? `
+          <form onsubmit="submitAdminLogin(event)">
+            <div class="card mb-2" style="padding:11px 13px; background:var(--accent-soft); border-color:var(--accent);">
+              <div style="font-size:12.5px;">Отдельный вход для администратора площадки с использованием Gmail и серверной проверки прав.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gmail администратора</label>
+              <input id="adm-email" type="email" class="input" required placeholder="admin@gmail.com" autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Пароль</label>
+              <input id="adm-pass" type="password" class="input" required placeholder="Пароль администратора" autocomplete="current-password" />
+            </div>
+            <button id="auth-submit-btn" class="btn btn-accent" style="width:100%;" type="submit">Войти как администратор</button>
+          </form>
+        ` : ""}
+      `);
+    }
+
+    function onNickInput(val) {
+      const status = document.getElementById("nick-status");
+      if (!status) return;
+      const nick = val.trim();
+      clearTimeout(nickCheckTimer);
+      if (nick.length < 3) {
+        status.textContent = "Минимум 3 символа";
+        status.style.color = "var(--text-dim)";
+        return;
+      }
+      if (!/^[a-zA-Z0-9а-яА-ЯёЁ_-]{3,24}$/.test(nick)) {
+        status.textContent = "Недопустимые символы";
+        status.style.color = "var(--danger)";
+        return;
+      }
+      status.textContent = "Проверка...";
+      status.style.color = "var(--text-muted)";
+      nickCheckTimer = setTimeout(async () => {
+        try {
+          const res = await callFn("checkNickname", { nickname: nick });
+          const el = document.getElementById("nick-status");
+          if (!el) return;
+          if (res.available) {
+            el.textContent = "✓ Никнейм свободен";
+            el.style.color = "var(--primary)";
+          } else {
+            el.textContent = "✕ Занят";
+            el.style.color = "var(--danger)";
+          }
+        } catch (_) {
+          const el = document.getElementById("nick-status");
+          if (el) el.textContent = "";
+        }
+      }, 360);
+    }
+
+    async function submitUserRegister(e) {
+      e.preventDefault();
+      const btn = document.getElementById("auth-submit-btn");
+      const nick = document.getElementById("reg-nick").value.trim();
+      const pass = document.getElementById("reg-pass").value;
+      const pass2 = document.getElementById("reg-pass2").value;
+      if (pass !== pass2) return toast("Пароли не совпадают", "error");
+
+      btn.disabled = true;
+      btn.textContent = "Регистрация...";
+      try {
+        const res = await callFn("registerWithNickname", { nickname: nick, password: pass });
+        await auth.signInWithCustomToken(res.customToken);
+        closeModal();
+        toast(`Добро пожаловать в NigerPay, ${nick}!`);
+      } catch (err) {
+        toast(err.message, "error");
+        btn.disabled = false;
+        btn.textContent = "Создать аккаунт";
+      }
+    }
+
+    async function submitUserLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById("auth-submit-btn");
+      const nick = document.getElementById("login-nick").value.trim();
+      const pass = document.getElementById("login-pass").value;
+      btn.disabled = true;
+      btn.textContent = "Вход...";
+      try {
+        const { authEmail } = await callFn("resolveNicknameLogin", { nickname: nick });
+        await auth.signInWithEmailAndPassword(authEmail, pass);
+        closeModal();
+        toast("Вы успешно вошли в аккаунт!");
+      } catch (_) {
+        toast("Неверный никнейм или пароль", "error");
+        btn.disabled = false;
+        btn.textContent = "Войти по никнейму";
+      }
+    }
+
+    async function submitAdminLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById("auth-submit-btn");
+      const email = document.getElementById("adm-email").value.trim();
+      const pass = document.getElementById("adm-pass").value;
+      btn.disabled = true;
+      btn.textContent = "Проверка прав...";
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, pass);
+        const token = await cred.user.getIdTokenResult(true);
+        if (token.claims?.admin !== true) {
+          await auth.signOut();
+          throw new Error("Доступ запрещён: у данного аккаунта нет прав администратора");
+        }
+        await callFn("adminVerifySession");
+        state.isAdmin = true;
+        closeModal();
+        toast("Вход администратора выполнен");
+        navigate("#admin");
+      } catch (err) {
+        toast(err.message || "Ошибка входа администратора", "error");
+        btn.disabled = false;
+        btn.textContent = "Войти как администратор";
+      }
+    }
+
+    async function logoutUser() {
+      closeUserMenu();
+      await auth.signOut();
+      toast("Вы вышли из аккаунта", "info");
+      navigate("#home");
+    }
+
+    /* =========================================================
+       7. КАРТОЧКА ТОВАРА
+       ========================================================= */
+    function renderProductCard(p) {
+      const promo = getBestPromoForProduct(p);
+      const promoPct = promo ? Number(promo.discountPercent || 0) : 0;
+      const pricing = calcDiscountedPrice(p.price, p.discountPercent, promoPct);
+      const hasDiscount = (p.discountPercent > 0) || (promoPct > 0);
+      const imgUrl = safeUrl(p.images?.[0]);
+
+      return `
+        <article class="product-card anim-fade" onclick="navigate('#product/${esc(p.id)}')">
+          <div class="product-thumb">
+            ${imgUrl
+              ? `<img src="${esc(imgUrl)}" alt="${esc(p.title)}" loading="lazy" />`
+              : `<div class="product-thumb-placeholder">📦</div>`}
+            ${p.discountPercent > 0 ? `<div class="discount-pill">-${Number(p.discountPercent)}%</div>` : ""}
+            ${promoPct > 0 ? `<div class="discount-pill" style="top:${p.discountPercent > 0 ? "38px" : "10px"};background:linear-gradient(135deg,#10b981,#059669);">Промо -${promoPct}%</div>` : ""}
+            <div class="stock-pill">${p.stock > 0 ? `В наличии: ${Number(p.stock)}` : "Нет в наличии"}</div>
+          </div>
+          <div class="product-body">
+            <div class="product-cat">${esc(p.categoryName || "Цифровой товар")}</div>
+            <div class="product-title">${esc(p.title)}</div>
+            <div class="product-footer">
+              <div class="price-block">
+                ${hasDiscount ? `<span class="price-old">${fmtMoney(pricing.basePrice)}</span>` : ""}
+                <span class="price-now">${fmtMoney(pricing.finalPrice)}</span>
+              </div>
+              <div class="seller-mini" title="Продавец ${esc(p.sellerNickname)}">
+                ${renderAvatar(p.sellerAvatar, p.sellerNickname, "avatar-sm")}
+                <span>${esc(p.sellerNickname)}</span>
+                ${p.sellerRating > 0 ? `<span class="stars" style="font-size:11px;">★ ${Number(p.sellerRating).toFixed(1)}</span>` : ""}
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    /* =========================================================
+       8. СТРАНИЦЫ ПРИЛОЖЕНИЯ (SPA РОУТЕР)
+       ========================================================= */
+    function routeApp(isSoftRefresh = false) {
+      if (!isSoftRefresh) {
+        clearUnsubs("page");
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+      renderMobileNav();
+
+      const raw = (location.hash || "#home").slice(1);
+      const [page, param] = raw.split("/");
+      const main = document.getElementById("app-main");
+
+      switch (page) {
+        case "":
+        case "home": renderHome(main); break;
+        case "catalog": renderCatalog(main); break;
+        case "product": renderProductPage(main, param); break;
+        case "seller": renderSellerDashboard(main); break;
+        case "chats": renderChatsPage(main, param); break;
+        case "finances": renderFinancesPage(main); break;
+        case "profile": renderProfilePage(main, param || state.user?.uid); break;
+        case "support": renderSupportPage(main, param); break;
+        case "admin": renderAdminPage(main); break;
+        default: renderHome(main);
+      }
+    }
+
+    window.addEventListener("hashchange", () => routeApp(false));
+
+    /* ---------- 8.1 ГЛАВНАЯ СТРАНИЦА ---------- */
+    function renderHome(el) {
+      const popular = [...state.products].sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0)).slice(0, 8);
+      const newest = [...state.products].slice(0, 8);
+      const discounted = state.products.filter(p => Number(p.discountPercent || 0) > 0).slice(0, 8);
+
+      el.innerHTML = `
+        <section class="hero anim-fade">
+          <div style="flex:1; min-width:260px;">
+            <div class="pill pill-green mb-2">⚡ Комиссия площадки 0% • Прямые сделки</div>
+            <h1>Маркетплейс цифровых товаров нового поколения</h1>
+            <p>Покупайте и продавайте игры, ключи, аккаунты, подписки и софт напрямую. 100% суммы продажи поступает продавцу. Секретные промокоды проверяются сервером прямо в чате.</p>
+            <div class="flex flex-wrap gap-2">
+              <a href="#catalog" class="btn btn-primary btn-lg">Открыть каталог</a>
+              <button class="btn btn-soft btn-lg" onclick="${state.user ? "openProductModal()" : "openAuthModal('register')"}">
+                ${state.user ? "➕ Выставить товар" : "Начать продавать"}
+              </button>
+            </div>
+          </div>
+          <div class="grid-kpi" style="min-width:280px; max-width:440px; width:100%;">
+            <div class="kpi-card">
+              <div class="kpi-label">Комиссия NigerPay</div>
+              <div class="kpi-val text-primary">0%</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Активных товаров</div>
+              <div class="kpi-val">${state.products.length}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Категорий</div>
+              <div class="kpi-val">${state.categories.length}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Модерация</div>
+              <div class="kpi-val" style="font-size:17px;">Мгновенная</div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-head">
+            <h2 class="section-title">📂 Категории</h2>
+            <div class="flex gap-2">
+              ${state.user ? `<button class="btn btn-sm btn-soft" onclick="openCategoryModal()">+ Создать категорию</button>` : ""}
+              <a href="#catalog" class="btn btn-sm btn-ghost">Все товары →</a>
+            </div>
+          </div>
+          <div class="cat-strip">
+            <button class="cat-pill" onclick="state.catalogFilters.categoryId=''; navigate('#catalog')">
+              <span>✨</span> Все категории <span class="cat-count">${state.products.length}</span>
+            </button>
+            ${state.categories.map(c => `
+              <button class="cat-pill" onclick="state.catalogFilters.categoryId='${esc(c.id)}'; navigate('#catalog')">
+                <span>${esc(c.icon || "📁")}</span> ${esc(c.name)}
+                <span class="cat-count">${state.products.filter(p => p.categoryId === c.id).length}</span>
+              </button>
+            `).join("")}
+          </div>
+        </section>
+
+        <section>
+          <div class="section-head">
+            <h2 class="section-title">🔥 Популярные товары</h2>
+            <a href="#catalog" class="btn btn-sm btn-ghost" onclick="state.catalogFilters.sort='popular'">Смотреть все →</a>
+          </div>
+          ${popular.length
+            ? `<div class="grid-products">${popular.map(renderProductCard).join("")}</div>`
+            : `<div class="empty-state">Товаров пока нет. ${state.user ? `<button class="btn btn-primary btn-sm mt-2" onclick="openProductModal()">Выставить первый товар</button>` : "Зарегистрируйтесь и выставьте первый товар!"}</div>`
+          }
+        </section>
+
+        ${discounted.length ? `
+          <section>
+            <div class="section-head">
+              <h2 class="section-title">🏷️ Товары со скидками</h2>
+              <a href="#catalog" class="btn btn-sm btn-ghost" onclick="state.catalogFilters.onlyDiscount=true">Все скидки →</a>
+            </div>
+            <div class="grid-products">${discounted.map(renderProductCard).join("")}</div>
+          </section>
+        ` : ""}
+
+        <section>
+          <div class="section-head">
+            <h2 class="section-title">🆕 Новые товары</h2>
+            <a href="#catalog" class="btn btn-sm btn-ghost" onclick="state.catalogFilters.sort='newest'">Все новинки →</a>
+          </div>
+          ${newest.length
+            ? `<div class="grid-products">${newest.map(renderProductCard).join("")}</div>`
+            : `<div class="empty-state">Каталог ждёт новых публикаций.</div>`
+          }
+        </section>
+      `;
+    }
+
+    /* ---------- 8.2 КАТАЛОГ ---------- */
+    function getFilteredProducts() {
+      const f = state.catalogFilters;
+      let list = [...state.products];
+      if (f.q) {
+        const q = f.q.toLowerCase();
+        list = list.filter(p =>
+          (p.title || "").toLowerCase().includes(q) ||
+          (p.description || "").toLowerCase().includes(q) ||
+          (p.categoryName || "").toLowerCase().includes(q) ||
+          (p.sellerNickname || "").toLowerCase().includes(q)
+        );
+      }
+      if (f.categoryId) list = list.filter(p => p.categoryId === f.categoryId);
+      if (f.onlyDiscount) list = list.filter(p => Number(p.discountPercent || 0) > 0);
+      if (f.inStock) list = list.filter(p => Number(p.stock || 0) > 0);
+      if (f.minPrice !== "") list = list.filter(p => (p.finalPrice ?? p.price) >= Number(f.minPrice));
+      if (f.maxPrice !== "") list = list.filter(p => (p.finalPrice ?? p.price) <= Number(f.maxPrice));
+
+      if (f.sort === "popular") list.sort((a, b) => (b.salesCount || 0) - (a.salesCount || 0));
+      else if (f.sort === "price_asc") list.sort((a, b) => (a.finalPrice ?? a.price) - (b.finalPrice ?? b.price));
+      else if (f.sort === "price_desc") list.sort((a, b) => (b.finalPrice ?? b.price) - (a.finalPrice ?? a.price));
+      else if (f.sort === "discount") list.sort((a, b) => (b.discountPercent || 0) - (a.discountPercent || 0));
+      return list;
+    }
+
+    function renderCatalogGrid() {
+      const box = document.getElementById("catalog-results");
+      const countEl = document.getElementById("catalog-count");
+      if (!box) return;
+      const list = getFilteredProducts();
+      if (countEl) countEl.textContent = String(list.length);
+      box.innerHTML = list.length
+        ? `<div class="grid-products">${list.map(renderProductCard).join("")}</div>`
+        : `<div class="empty-state">Ничего не найдено по текущим фильтрам.</div>`;
+    }
+
+    function renderCatalog(el) {
+      const f = state.catalogFilters;
+      el.innerHTML = `
+        <div class="section-head">
+          <h1 class="section-title">🛍️ Каталог товаров (<span id="catalog-count">0</span>)</h1>
+          <div class="flex gap-2 flex-wrap">
+            ${state.user ? `<button class="btn btn-soft btn-sm" onclick="openCategoryModal()">+ Категория</button>` : ""}
+            ${state.user ? `<button class="btn btn-primary btn-sm" onclick="openProductModal()">+ Выставить товар</button>` : ""}
+          </div>
+        </div>
+
+        <div class="card mb-2 anim-fade">
+          <div class="flex flex-wrap gap-2 items-center">
+            <input id="cat-f-q" class="input" style="flex:2;min-width:190px;" placeholder="Поиск по названию, описанию, продавцу..."
+                   value="${esc(f.q)}" oninput="state.catalogFilters.q=this.value; renderCatalogGrid()" />
+            <select class="select" style="flex:1;min-width:160px;" onchange="state.catalogFilters.categoryId=this.value; renderCatalogGrid()">
+              <option value="">Все категории</option>
+              ${state.categories.map(c => `<option value="${esc(c.id)}" ${f.categoryId === c.id ? "selected" : ""}>${esc(c.icon || "")} ${esc(c.name)}</option>`).join("")}
+            </select>
+            <select class="select" style="flex:1;min-width:150px;" onchange="state.catalogFilters.sort=this.value; renderCatalogGrid()">
+              <option value="popular" ${f.sort === "popular" ? "selected" : ""}>Популярные</option>
+              <option value="newest" ${f.sort === "newest" ? "selected" : ""}>Сначала новые</option>
+              <option value="price_asc" ${f.sort === "price_asc" ? "selected" : ""}>Сначала дешевле</option>
+              <option value="price_desc" ${f.sort === "price_desc" ? "selected" : ""}>Сначала дороже</option>
+              <option value="discount" ${f.sort === "discount" ? "selected" : ""}>Больше скидка</option>
+            </select>
+            <input type="number" class="input" style="width:110px;" placeholder="От ₽" value="${esc(f.minPrice)}"
+                   oninput="state.catalogFilters.minPrice=this.value; renderCatalogGrid()" />
+            <input type="number" class="input" style="width:110px;" placeholder="До ₽" value="${esc(f.maxPrice)}"
+                   oninput="state.catalogFilters.maxPrice=this.value; renderCatalogGrid()" />
+          </div>
+          <div class="flex flex-wrap gap-3 mt-2 items-center justify-between">
+            <div class="flex flex-wrap gap-3">
+              <label class="flex items-center gap-1" style="cursor:pointer;">
+                <input type="checkbox" ${f.onlyDiscount ? "checked" : ""} onchange="state.catalogFilters.onlyDiscount=this.checked; renderCatalogGrid()" />
+                Только со скидками
+              </label>
+              <label class="flex items-center gap-1" style="cursor:pointer;">
+                <input type="checkbox" ${f.inStock ? "checked" : ""} onchange="state.catalogFilters.inStock=this.checked; renderCatalogGrid()" />
+                Только в наличии
+              </label>
+            </div>
+            <button class="btn btn-sm btn-ghost" onclick="state.catalogFilters={q:'',categoryId:'',onlyDiscount:false,inStock:false,minPrice:'',maxPrice:'',sort:'popular'}; renderCatalog(document.getElementById('app-main'))">Сбросить фильтры</button>
+          </div>
+        </div>
+
+        <div id="catalog-results"></div>
+      `;
+      renderCatalogGrid();
+    }
+
+    /* ---------- 8.3 СТРАНИЦА ТОВАРА ---------- */
+    async function renderProductPage(el, productId) {
+      if (!db || !productId) return navigate("#catalog");
+      el.innerHTML = `<div class="card mt-3">Загрузка товара...</div>`;
+
+      try {
+        const doc = await db.collection("products").doc(productId).get();
+        if (!doc.exists) {
+          el.innerHTML = `<div class="empty-state mt-3">Товар не найден или был удалён.<br><a href="#catalog" class="btn btn-primary mt-2">В каталог</a></div>`;
+          return;
+        }
+        const p = { id: doc.id, ...doc.data() };
+        const revSnap = await db.collection("reviews").where("productId", "==", productId).orderBy("createdAt", "desc").limit(30).get();
+        const reviews = revSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        const isOwner = state.user && state.user.uid === p.sellerId;
+        const canManage = isOwner || state.isAdmin;
+        const promo = getBestPromoForProduct(p);
+        const promoPct = promo ? Number(promo.discountPercent || 0) : 0;
+        const pricing = calcDiscountedPrice(p.price, p.discountPercent, promoPct);
+        const imgs = (p.images || []).map(safeUrl).filter(Boolean);
+
+        el.innerHTML = `
+          <div class="mt-2 text-muted" style="font-size:13px;">
+            <a href="#home">Главная</a> / <a href="#catalog" onclick="state.catalogFilters.categoryId='${esc(p.categoryId)}'">${esc(p.categoryName || "Категория")}</a> / <span>${esc(p.title)}</span>
+          </div>
+
+          <div class="product-detail-grid anim-fade">
+            <div>
+              <div class="gallery-main">
+                ${imgs.length
+                  ? `<img id="main-prod-img" src="${esc(imgs[0])}" alt="${esc(p.title)}" />`
+                  : `<div class="product-thumb-placeholder" style="font-size:64px;">📦</div>`
+                }
+              </div>
+              ${imgs.length > 1 ? `
+                <div class="gallery-thumbs">
+                  ${imgs.map((url, idx) => `
+                    <div class="gallery-thumb ${idx === 0 ? "active" : ""}" onclick="selectGalleryImg('${esc(url)}', this)">
+                      <img src="${esc(url)}" alt="Фото ${idx + 1}" />
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+
+              <div class="card mt-3">
+                <h3 class="mb-2" style="font-size:17px;">Описание товара</h3>
+                <div style="white-space:pre-wrap; color:var(--text-muted);">${esc(p.description)}</div>
+              </div>
+
+              <div class="card mt-3">
+                <div class="flex items-center justify-between mb-2">
+                  <h3 style="font-size:17px;">Отзывы покупателей (${reviews.length})</h3>
+                  ${p.ratingAvg > 0 ? `<span class="pill pill-amber">★ ${Number(p.ratingAvg).toFixed(1)} / 5</span>` : ""}
+                </div>
+                ${reviews.length ? reviews.map(r => `
+                  <div style="padding:12px 0; border-top:1px solid var(--border);">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-2">
+                        ${renderAvatar(r.buyerAvatar, r.buyerNickname, "avatar-sm")}
+                        <strong>${esc(r.buyerNickname)}</strong>
+                        <span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+                      </div>
+                      <span class="text-dim" style="font-size:12px;">${fmtDate(r.createdAt)}</span>
+                    </div>
+                    <p class="mt-1 text-muted">${esc(r.text)}</p>
+                  </div>
+                `).join("") : `<p class="text-dim">Отзывов пока нет. Станьте первым покупателем!</p>`}
+              </div>
+            </div>
+
+            <div class="card" style="position:sticky; top:86px;">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="pill pill-indigo">${esc(p.categoryName || "Товар")}</span>
+                <span class="pill ${p.stock > 0 ? "pill-green" : "pill-red"}">
+                  ${p.stock > 0 ? `В наличии: ${Number(p.stock)} шт.` : "Нет в наличии"}
+                </span>
+              </div>
+
+              <h1 style="font-size:22px; font-weight:800; line-height:1.3; margin-bottom:14px;">${esc(p.title)}</h1>
+
+              <div class="card" style="background:var(--bg-input); padding:14px; margin-bottom:14px;">
+                <div class="flex items-baseline gap-2 flex-wrap">
+                  ${(p.discountPercent > 0 || promoPct > 0) ? `<span class="price-old" style="font-size:16px;">${fmtMoney(pricing.basePrice)}</span>` : ""}
+                  <span id="prod-final-unit-price" class="price-now" style="font-size:28px;">${fmtMoney(pricing.finalPrice)}</span>
+                  ${p.discountPercent > 0 ? `<span class="pill pill-red">Скидка -${Number(p.discountPercent)}%</span>` : ""}
+                </div>
+                ${promoPct > 0 ? `
+                  <div class="pill pill-green mt-2" style="width:100%; justify-content:center;">
+                    🎟️ Секретный промокод активирован: дополнительная скидка -${promoPct}%
+                  </div>
+                ` : `
+                  <div class="text-dim mt-2" style="font-size:12px;">
+                    💡 Есть секретный промокод? Отправьте его продавцу в чат — скидка применится автоматически!
+                  </div>
+                `}
+                <div class="text-primary mt-2" style="font-size:12px; font-weight:600;">✓ Комиссия NigerPay: 0%</div>
+              </div>
+
+              ${!isOwner && p.stock > 0 && p.isActive ? `
+                <div class="form-group">
+                  <label class="form-label">Количество (макс. ${Number(p.stock)})</label>
+                  <div class="flex items-center gap-2">
+                    <input id="buy-qty" type="number" class="input mono" min="1" max="${Number(p.stock)}" value="1"
+                           oninput="updateBuyTotal(${pricing.finalPrice}, ${Number(p.stock)})" />
+                    <div style="white-space:nowrap;">Итого: <strong id="buy-total" class="mono text-primary">${fmtMoney(pricing.finalPrice)}</strong></div>
+                  </div>
+                </div>
+                <button id="buy-now-btn" class="btn btn-primary btn-lg" style="width:100%;" onclick="buyProduct('${esc(p.id)}')">
+                  🛒 Купить сейчас
+                </button>
+              ` : ""}
+
+              ${!isOwner ? `
+                <button class="btn btn-soft mt-2" style="width:100%;" onclick="startChatWithSeller('${esc(p.sellerId)}', '${esc(p.id)}')">
+                  💬 Написать продавцу / отправить промокод
+                </button>
+              ` : ""}
+
+              ${canManage ? `
+                <div class="flex gap-2 mt-2">
+                  <button class="btn btn-soft" style="flex:1;" onclick='openProductModalById("${esc(p.id)}")'>✏️ Редактировать</button>
+                  <button class="btn btn-danger" onclick='confirmDeleteProduct("${esc(p.id)}")'>🗑️</button>
+                </div>
+              ` : ""}
+
+              <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;">
+              <div class="flex items-center justify-between gap-2">
+                <a href="#profile/${esc(p.sellerId)}" class="flex items-center gap-2">
+                  ${renderAvatar(p.sellerAvatar, p.sellerNickname)}
+                  <div>
+                    <div style="font-weight:700;">${esc(p.sellerNickname)}</div>
+                    <div class="text-dim" style="font-size:12px;">
+                      Продаж: ${Number(p.salesCount || 0)} ${p.sellerRating > 0 ? `• ★ ${Number(p.sellerRating).toFixed(1)}` : ""}
+                    </div>
+                  </div>
+                </a>
+                <a href="#profile/${esc(p.sellerId)}" class="btn btn-sm btn-ghost">Профиль</a>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        el.innerHTML = `<div class="empty-state mt-3">Ошибка загрузки: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function selectGalleryImg(url, thumbEl) {
+      document.getElementById("main-prod-img").src = url;
+      document.querySelectorAll(".gallery-thumb").forEach(t => t.classList.remove("active"));
+      thumbEl.classList.add("active");
+    }
+
+    function updateBuyTotal(unitPrice, maxStock) {
+      const inp = document.getElementById("buy-qty");
+      let q = parseInt(inp.value, 10) || 1;
+      if (q < 1) q = 1;
+      if (q > maxStock) q = maxStock;
+      document.getElementById("buy-total").textContent = fmtMoney(round2(unitPrice * q));
+    }
+
+    async function buyProduct(productId) {
+      if (!state.user) return openAuthModal("login");
+      const qty = Math.max(1, parseInt(document.getElementById("buy-qty")?.value || "1", 10));
+      const btn = document.getElementById("buy-now-btn");
+      btn.disabled = true;
+      btn.textContent = "Обработка на сервере...";
+      try {
+        const res = await callFn("purchaseProduct", {
+          productId,
+          quantity: qty,
+          idempotencyKey: uuid()
+        });
+        toast("Покупка успешно совершена!");
+        state.ordersCache[res.order.id] = res.order;
+        openPurchaseSuccessModal(res.order);
+        routeApp();
+      } catch (err) {
+        toast(err.message, "error");
+        btn.disabled = false;
+        btn.textContent = "🛒 Купить сейчас";
+      }
+    }
+
+    function openPurchaseSuccessModal(order) {
+      state.ordersCache[order.id] = order;
+      openModal("Покупка оформлена!", `
+        <div class="card mb-2" style="background:var(--primary-soft); border-color:var(--primary);">
+          <div style="font-weight:800; font-size:16px;">✅ Заказ #${esc(order.id.slice(0, 8))} оплачен</div>
+          <div class="text-muted mt-1">Товар: <strong>${esc(order.productTitle)}</strong> × ${Number(order.quantity)}</div>
+          <div class="mt-1">Оплачено: <strong class="mono">${fmtMoney(order.totalAmount)}</strong> (комиссия 0%)</div>
+        </div>
+        ${order.deliveryContent ? `
+          <div class="form-group">
+            <label class="form-label">Выданный цифровой товар / инструкция от продавца</label>
+            <textarea class="textarea mono" readonly style="min-height:110px;">${esc(order.deliveryContent)}</textarea>
+          </div>
+        ` : `<p class="text-muted mb-2">Вы можете связаться с продавцом в чате для получения деталей.</p>`}
+        <div class="flex flex-wrap gap-2 justify-between mt-2">
+          <button class="btn btn-soft" onclick="closeModal(); startChatWithSeller('${esc(order.sellerId)}', '${esc(order.productId)}')">💬 Чат с продавцом</button>
+          <button class="btn btn-primary" onclick="closeModal(); openReviewModal('${esc(order.id)}')">⭐ Оставить отзыв</button>
+        </div>
+      `);
+    }
+
+    /* ---------- 8.4 КАБИНЕТ ПРОДАВЦА ---------- */
+    let sellerTab = "products";
+
+    async function renderSellerDashboard(el) {
+      if (!state.user) {
+        el.innerHTML = `<div class="empty-state mt-3">Войдите в аккаунт, чтобы открыть кабинет продавца.<br><button class="btn btn-primary mt-2" onclick="openAuthModal('login')">Войти</button></div>`;
+        return;
+      }
+
+      const myProducts = state.products.filter(p => p.sellerId === state.user.uid);
+      const prof = state.profile || {};
+
+      el.innerHTML = `
+        <div class="section-head">
+          <h1 class="section-title">🏪 Личный кабинет продавца</h1>
+          <div class="flex gap-2 flex-wrap">
+            <button class="btn btn-soft btn-sm" onclick="openCategoryModal()">+ Категория</button>
+            <button class="btn btn-primary btn-sm" onclick="openProductModal()">+ Добавить товар</button>
+          </div>
+        </div>
+
+        <div class="grid-kpi mb-2">
+          <div class="kpi-card">
+            <div class="kpi-label">Текущий баланс</div>
+            <div class="kpi-val text-primary">${fmtMoney(prof.balance || 0)}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Всего продаж</div>
+            <div class="kpi-val">${Number(prof.salesCount || 0)}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Заработано (0% комиссия)</div>
+            <div class="kpi-val">${fmtMoney(prof.totalEarned || 0)}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Активных товаров</div>
+            <div class="kpi-val">${myProducts.length}</div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn ${sellerTab === "products" ? "active" : ""}" onclick="sellerTab='products'; renderSellerDashboard(document.getElementById('app-main'))">📦 Мои товары (${myProducts.length})</button>
+          <button class="tab-btn ${sellerTab === "promocodes" ? "active" : ""}" onclick="sellerTab='promocodes'; renderSellerDashboard(document.getElementById('app-main'))">🎟️ Секретные промокоды</button>
+          <button class="tab-btn ${sellerTab === "categories" ? "active" : ""}" onclick="sellerTab='categories'; renderSellerDashboard(document.getElementById('app-main'))">📂 Категории</button>
+          <button class="tab-btn ${sellerTab === "sales" ? "active" : ""}" onclick="sellerTab='sales'; renderSellerDashboard(document.getElementById('app-main'))">💰 Мои продажи</button>
+          <button class="tab-btn ${sellerTab === "reviews" ? "active" : ""}" onclick="sellerTab='reviews'; renderSellerDashboard(document.getElementById('app-main'))">⭐ Отзывы</button>
+        </div>
+
+        <div id="seller-tab-content"><div class="card">Загрузка...</div></div>
+      `;
+
+      const box = document.getElementById("seller-tab-content");
+      if (sellerTab === "products") {
+        if (!myProducts.length) {
+          box.innerHTML = `<div class="empty-state">У вас ещё нет выставленных товаров.<br><button class="btn btn-primary mt-2" onclick="openProductModal()">Выставить первый товар</button></div>`;
+          return;
+        }
+        box.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Товар</th><th>Категория</th><th>Цена</th><th>Скидка</th><th>Остаток</th><th>Продано</th><th>Действия</th></tr>
+              </thead>
+              <tbody>
+                ${myProducts.map(p => `
+                  <tr>
+                    <td><a href="#product/${esc(p.id)}" style="font-weight:700;">${esc(p.title)}</a></td>
+                    <td>${esc(p.categoryName)}</td>
+                    <td class="mono">${fmtMoney(p.finalPrice ?? p.price)}</td>
+                    <td>${p.discountPercent > 0 ? `<span class="pill pill-red">-${Number(p.discountPercent)}%</span>` : "—"}</td>
+                    <td>${Number(p.stock)}</td>
+                    <td>${Number(p.salesCount || 0)}</td>
+                    <td>
+                      <div class="flex gap-1">
+                        <button class="btn btn-sm btn-soft" onclick='openProductModalById("${esc(p.id)}")'>✏️</button>
+                        <button class="btn btn-sm btn-danger" onclick='confirmDeleteProduct("${esc(p.id)}")'>🗑️</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (sellerTab === "promocodes") {
+        const snap = await db.collection("promocodes").where("sellerId", "==", state.user.uid).orderBy("createdAt", "desc").get();
+        const promos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        box.innerHTML = `
+          <div class="flex items-center justify-between flex-wrap gap-2 mb-2">
+            <p class="text-muted">Секретные промокоды скрыты от покупателей на странице товара. Покупатель отправляет код вам в чат, и сервер применяет скидку.</p>
+            <button class="btn btn-primary btn-sm" onclick="openPromocodeModal()">+ Создать промокод</button>
+          </div>
+          ${promos.length ? `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Код</th><th>Товар</th><th>Скидка</th><th>Использований</th><th>Статус</th><th>Действия</th></tr>
+                </thead>
+                <tbody>
+                  ${promos.map(pr => `
+                    <tr>
+                      <td class="mono" style="font-weight:800;">${esc(pr.code)}</td>
+                      <td>${pr.productId ? esc(pr.productTitle || pr.productId) : "<span class='pill pill-indigo'>Все мои товары</span>"}</td>
+                      <td><span class="pill pill-green">-${Number(pr.discountPercent)}%</span></td>
+                      <td class="mono">${Number(pr.usedCount || 0)} / ${pr.maxUses ? Number(pr.maxUses) : "∞"}</td>
+                      <td>${pr.isActive ? `<span class="pill pill-green">Активен</span>` : `<span class="pill pill-gray">Отключён</span>`}</td>
+                      <td>
+                        <div class="flex gap-1">
+                          <button class="btn btn-sm btn-soft" onclick="togglePromocode('${esc(pr.id)}', ${!pr.isActive})">${pr.isActive ? "Выключить" : "Включить"}</button>
+                          <button class="btn btn-sm btn-danger" onclick="deletePromocode('${esc(pr.id)}')">🗑️</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          ` : `<div class="empty-state">У вас пока нет секретных промокодов.</div>`}
+        `;
+      } else if (sellerTab === "categories") {
+        box.innerHTML = `
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-muted">Каждый пользователь может создавать собственные категории товаров.</p>
+            <button class="btn btn-primary btn-sm" onclick="openCategoryModal()">+ Создать категорию</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Иконка</th><th>Название</th><th>Автор</th><th>Товаров</th><th>Действия</th></tr></thead>
+              <tbody>
+                ${state.categories.map(c => `
+                  <tr>
+                    <td style="font-size:20px;">${esc(c.icon || "📁")}</td>
+                    <td><strong>${esc(c.name)}</strong><div class="text-dim" style="font-size:12px;">${esc(c.description || "")}</div></td>
+                    <td>${esc(c.createdByNickname || "Система")}</td>
+                    <td>${state.products.filter(p => p.categoryId === c.id).length}</td>
+                    <td>
+                      ${(c.createdBy === state.user.uid || state.isAdmin) ? `
+                        <div class="flex gap-1">
+                          <button class="btn btn-sm btn-soft" onclick='openCategoryModalById("${esc(c.id)}")'>✏️</button>
+                          <button class="btn btn-sm btn-danger" onclick='confirmDeleteCategory("${esc(c.id)}")'>🗑️</button>
+                        </div>
+                      ` : `<span class="text-dim">Чужая</span>`}
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (sellerTab === "sales") {
+        const snap = await db.collection("orders").where("sellerId", "==", state.user.uid).orderBy("createdAt", "desc").limit(100).get();
+        const sales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        box.innerHTML = sales.length ? `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Дата</th><th>Товар</th><th>Покупатель</th><th>Кол-во</th><th>Доход (0% ком.)</th><th>Чат</th></tr></thead>
+              <tbody>
+                ${sales.map(o => `
+                  <tr>
+                    <td>${fmtDate(o.createdAt, true)}</td>
+                    <td><strong>${esc(o.productTitle)}</strong>${o.promoDiscountPercent > 0 ? ` <span class="pill pill-green">промо -${o.promoDiscountPercent}%</span>` : ""}</td>
+                    <td><a href="#profile/${esc(o.buyerId)}">${esc(o.buyerNickname)}</a></td>
+                    <td>${Number(o.quantity)}</td>
+                    <td class="mono text-primary" style="font-weight:800;">+${fmtMoney(o.sellerReceived)}</td>
+                    <td><button class="btn btn-sm btn-soft" onclick="startChatWithSeller('${esc(o.buyerId)}', '${esc(o.productId)}')">💬 Чат</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="empty-state">У вас пока нет продаж.</div>`;
+      } else if (sellerTab === "reviews") {
+        const snap = await db.collection("reviews").where("sellerId", "==", state.user.uid).orderBy("createdAt", "desc").limit(50).get();
+        const revs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        box.innerHTML = revs.length ? revs.map(r => `
+          <div class="card mb-2">
+            <div class="flex justify-between items-center">
+              <div><strong>${esc(r.buyerNickname)}</strong> о товаре <a href="#product/${esc(r.productId)}" class="text-primary">${esc(r.productTitle)}</a></div>
+              <span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+            </div>
+            <p class="mt-1 text-muted">${esc(r.text)}</p>
+            <div class="text-dim mt-1" style="font-size:12px;">${fmtDate(r.createdAt, true)}</div>
+          </div>
+        `).join("") : `<div class="empty-state">Отзывов пока нет.</div>`;
+      }
+    }
+
+    /* ---------- 8.5 МОДАЛКИ ТОВАРОВ, КАТЕГОРИЙ, ПРОМОКОДОВ ---------- */
+    let modalProdImages = [];
+    let modalProdPromos = [];
+
+    function openProductModalById(id) {
+      const p = state.products.find(x => x.id === id);
+      if (p) openProductModal(p);
+    }
+
+    async function openProductModal(product = null) {
+      if (!state.user) return openAuthModal("login");
+      modalProdImages = [...(product?.images || [])];
+      modalProdPromos = [];
+
+      let existingDelivery = "";
+      if (product) {
+        try {
+          const priv = await db.collection("productPrivate").doc(product.id).get();
+          if (priv.exists) existingDelivery = priv.data().deliveryContent || "";
+        } catch (_) {}
+      }
+
+      openModal(product ? "Редактировать товар" : "Выставить новый товар", `
+        <form onsubmit="submitProductForm(event, '${esc(product?.id || "")}')">
+          <div class="form-group">
+            <label class="form-label">Название товара</label>
+            <input id="pf-title" class="input" required maxlength="100" value="${esc(product?.title || "")}" placeholder="Например: Лицензионный ключ Windows 11 Pro" />
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <div class="form-group" style="flex:1;min-width:170px;">
+              <label class="form-label">
+                <span>Категория</span>
+                <button type="button" class="text-primary" style="font-size:11.5px;" onclick="quickAddCategoryFromProduct()">+ Новая</button>
+              </label>
+              <select id="pf-cat" class="select" required>
+                <option value="">Выберите категорию</option>
+                ${state.categories.map(c => `<option value="${esc(c.id)}" ${product?.categoryId === c.id ? "selected" : ""}>${esc(c.icon || "")} ${esc(c.name)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="form-group" style="width:120px;">
+              <label class="form-label">Цена (₽)</label>
+              <input id="pf-price" type="number" step="0.01" min="1" class="input mono" required value="${product ? Number(product.price) : ""}" />
+            </div>
+            <div class="form-group" style="width:105px;">
+              <label class="form-label">Скидка (%)</label>
+              <input id="pf-discount" type="number" min="0" max="95" class="input mono" value="${product ? Number(product.discountPercent || 0) : 0}" />
+            </div>
+            <div class="form-group" style="width:105px;">
+              <label class="form-label">Количество</label>
+              <input id="pf-stock" type="number" min="0" max="99999" class="input mono" required value="${product ? Number(product.stock) : 1}" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Описание товара</label>
+            <textarea id="pf-desc" class="textarea" required maxlength="4000" placeholder="Подробно опишите товар, условия выдачи и гарантии...">${esc(product?.description || "")}</textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Изображения (загрузка в Firebase Storage или URL)</label>
+            <div class="flex gap-2 flex-wrap">
+              <label class="btn btn-soft btn-sm">
+                📤 Загрузить файлы
+                <input type="file" accept="image/*" multiple style="display:none;" onchange="handleProductImageFiles(this.files)" />
+              </label>
+              <input id="pf-img-url" class="input" style="flex:1;min-width:180px;padding:6px 10px;" placeholder="Или вставьте https:// URL картинки" />
+              <button type="button" class="btn btn-soft btn-sm" onclick="addProductImageUrl()">Добавить URL</button>
+            </div>
+            <div id="pf-img-previews" class="img-preview-list"></div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Данные для автоматической выдачи после покупки (необязательно)</label>
+            <textarea id="pf-delivery" class="textarea mono" style="min-height:70px;" placeholder="Ключ активации, логин или инструкция — увидят только купившие товар">${esc(existingDelivery)}</textarea>
+          </div>
+
+          ${!product ? `
+            <div class="card mb-2" style="padding:12px; background:var(--bg-input);">
+              <div class="flex items-center justify-between mb-2">
+                <strong style="font-size:13px;">🎟️ Секретные промокоды (не видны покупателям)</strong>
+                <button type="button" class="btn btn-sm btn-soft" onclick="addInlinePromoRow()">+ Промокод</button>
+              </div>
+              <div id="inline-promos-list"></div>
+            </div>
+          ` : ""}
+
+          <button id="pf-submit-btn" class="btn btn-primary" style="width:100%;" type="submit">
+            ${product ? "Сохранить изменения" : "Опубликовать сразу в каталог"}
+          </button>
+        </form>
+      `, { wide: true });
+
+      renderProductImagePreviews();
+      if (!product) renderInlinePromoRows();
+    }
+
+    function renderProductImagePreviews() {
+      const box = document.getElementById("pf-img-previews");
+      if (!box) return;
+      box.innerHTML = modalProdImages.map((u, i) => `
+        <div class="img-preview-item">
+          <img src="${esc(u)}" alt="" />
+          <button type="button" class="img-preview-del" onclick="modalProdImages.splice(${i},1); renderProductImagePreviews();">✕</button>
+        </div>
+      `).join("");
+    }
+
+    async function handleProductImageFiles(files) {
+      for (const file of files) {
+        try {
+          toast("Загрузка изображения...", "info");
+          const url = await uploadImageToStorage(file, "products");
+          modalProdImages.push(url);
+          renderProductImagePreviews();
+        } catch (err) {
+          toast(err.message, "error");
+        }
+      }
+    }
+
+    function addProductImageUrl() {
+      const inp = document.getElementById("pf-img-url");
+      const url = safeUrl(inp.value);
+      if (!url) return toast("Введите корректный https:// URL изображения", "error");
+      modalProdImages.push(url);
+      inp.value = "";
+      renderProductImagePreviews();
+    }
+
+    function addInlinePromoRow() {
+      modalProdPromos.push({ code: "", discountPercent: 10, maxUses: "" });
+      renderInlinePromoRows();
+    }
+
+    function renderInlinePromoRows() {
+      const el = document.getElementById("inline-promos-list");
+      if (!el) return;
+      if (!modalProdPromos.length) {
+        el.innerHTML = `<div class="text-dim" style="font-size:12px;">Нажмите «+ Промокод», если хотите сразу привязать секретный промокод к товару.</div>`;
+        return;
+      }
+      el.innerHTML = modalProdPromos.map((pr, idx) => `
+        <div class="flex gap-2 items-center mt-1 flex-wrap">
+          <input class="input mono" style="flex:1;min-width:120px;padding:6px 10px;" placeholder="КОД (напр. VIP20)"
+                 value="${esc(pr.code)}" oninput="modalProdPromos[${idx}].code=this.value.toUpperCase()" />
+          <input type="number" class="input mono" style="width:95px;padding:6px 10px;" min="1" max="99" placeholder="% скидки"
+                 value="${esc(pr.discountPercent)}" oninput="modalProdPromos[${idx}].discountPercent=Number(this.value)" />
+          <input type="number" class="input mono" style="width:110px;padding:6px 10px;" min="1" placeholder="Лимит (∞)"
+                 value="${esc(pr.maxUses)}" oninput="modalProdPromos[${idx}].maxUses=this.value" />
+          <button type="button" class="btn btn-sm btn-danger" onclick="modalProdPromos.splice(${idx},1); renderInlinePromoRows();">✕</button>
+        </div>
+      `).join("");
+    }
+
+    async function quickAddCategoryFromProduct() {
+      const name = prompt("Название новой категории:");
+      if (!name || !name.trim()) return;
+      try {
+        const res = await callFn("createCategory", { name: name.trim(), icon: "📁", description: "" });
+        toast("Категория создана");
+        setTimeout(() => {
+          const sel = document.getElementById("pf-cat");
+          if (sel) {
+            const opt = document.createElement("option");
+            opt.value = res.category.id;
+            opt.textContent = "📁 " + res.category.name;
+            opt.selected = true;
+            sel.appendChild(opt);
+          }
+        }, 300);
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    async function submitProductForm(e, productId) {
+      e.preventDefault();
+      const btn = document.getElementById("pf-submit-btn");
+      btn.disabled = true;
+      btn.textContent = "Сохранение...";
+
+      const payload = {
+        productId: productId || undefined,
+        title: document.getElementById("pf-title").value.trim(),
+        categoryId: document.getElementById("pf-cat").value,
+        price: Number(document.getElementById("pf-price").value),
+        discountPercent: Number(document.getElementById("pf-discount").value || 0),
+        stock: parseInt(document.getElementById("pf-stock").value, 10),
+        description: document.getElementById("pf-desc").value.trim(),
+        images: modalProdImages,
+        deliveryContent: document.getElementById("pf-delivery").value,
+        promocodes: !productId ? modalProdPromos.filter(p => p.code.trim()) : undefined
+      };
+
+      try {
+        if (productId) {
+          await callFn("updateProduct", payload);
+          toast("Товар обновлён!");
+        } else {
+          const res = await callFn("createProduct", payload);
+          toast("Товар опубликован в каталог!");
+          navigate("#product/" + res.productId);
+        }
+        closeModal();
+      } catch (err) {
+        toast(err.message, "error");
+        btn.disabled = false;
+        btn.textContent = productId ? "Сохранить изменения" : "Опубликовать сразу в каталог";
+      }
+    }
+
+    async function confirmDeleteProduct(productId) {
+      if (!confirm("Удалить этот товар? Действие необратимо.")) return;
+      try {
+        await callFn("deleteProduct", { productId });
+        toast("Товар удалён");
+        if (location.hash.includes(productId)) navigate("#catalog");
+        else routeApp();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    function openCategoryModalById(id) {
+      const cat = state.categories.find(c => c.id === id);
+      if (cat) openCategoryModal(cat);
+    }
+
+    function openCategoryModal(cat = null) {
+      if (!state.user) return openAuthModal("login");
+      openModal(cat ? "Редактировать категорию" : "Создать категорию", `
+        <form onsubmit="submitCategoryForm(event, '${esc(cat?.id || "")}')">
+          <div class="form-group">
+            <label class="form-label">Название категории</label>
+            <input id="cat-name" class="input" required maxlength="40" value="${esc(cat?.name || "")}" placeholder="Например: Игровые аккаунты" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Иконка</label>
+            <div class="flex flex-wrap gap-1 mb-1">
+              ${CATEGORY_ICONS.map(ico => `<button type="button" class="btn btn-sm btn-soft" onclick="document.getElementById('cat-icon').value='${ico}'">${ico}</button>`).join("")}
+            </div>
+            <input id="cat-icon" class="input" maxlength="8" value="${esc(cat?.icon || "🎮")}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Краткое описание</label>
+            <input id="cat-desc" class="input" maxlength="160" value="${esc(cat?.description || "")}" placeholder="Описание категории..." />
+          </div>
+          <button id="cat-submit-btn" class="btn btn-primary" style="width:100%;" type="submit">${cat ? "Сохранить" : "Создать категорию"}</button>
+        </form>
+      `);
+    }
+
+    async function submitCategoryForm(e, categoryId) {
+      e.preventDefault();
+      const btn = document.getElementById("cat-submit-btn");
+      btn.disabled = true;
+      try {
+        const data = {
+          categoryId: categoryId || undefined,
+          name: document.getElementById("cat-name").value.trim(),
+          icon: document.getElementById("cat-icon").value.trim() || "📁",
+          description: document.getElementById("cat-desc").value.trim()
+        };
+        if (categoryId) await callFn("updateCategory", data);
+        else await callFn("createCategory", data);
+        closeModal();
+        toast(categoryId ? "Категория обновлена" : "Категория создана");
+      } catch (err) {
+        toast(err.message, "error");
+        btn.disabled = false;
+      }
+    }
+
+    async function confirmDeleteCategory(categoryId) {
+      if (!confirm("Удалить эту категорию?")) return;
+      try {
+        await callFn("deleteCategory", { categoryId });
+        toast("Категория удалена");
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    function openPromocodeModal() {
+      const myProducts = state.products.filter(p => p.sellerId === state.user.uid);
+      openModal("Создать секретный промокод", `
+        <form onsubmit="submitPromocodeForm(event)">
+          <div class="form-group">
+            <label class="form-label">Секретный код</label>
+            <input id="pc-code" class="input mono" required minlength="3" maxlength="32" placeholder="SECRET25" oninput="this.value=this.value.toUpperCase()" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Применяется к товару</label>
+            <select id="pc-prod" class="select">
+              <option value="">Ко всем моим товарам</option>
+              ${myProducts.map(p => `<option value="${esc(p.id)}">${esc(p.title)}</option>`).join("")}
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <div class="form-group" style="flex:1;">
+              <label class="form-label">Скидка (%)</label>
+              <input id="pc-disc" type="number" class="input mono" required min="1" max="99" value="15" />
+            </div>
+            <div class="form-group" style="flex:1;">
+              <label class="form-label">Лимит использований (пусто = безлимит)</label>
+              <input id="pc-max" type="number" class="input mono" min="1" placeholder="∞" />
+            </div>
+          </div>
+          <button id="pc-submit" class="btn btn-primary" style="width:100%;" type="submit">Создать промокод</button>
+        </form>
+      `);
+    }
+
+    async function submitPromocodeForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById("pc-submit");
+      btn.disabled = true;
+      try {
+        const maxRaw = document.getElementById("pc-max").value;
+        await callFn("createPromocode", {
+          code: document.getElementById("pc-code").value.trim(),
+          productId: document.getElementById("pc-prod").value || null,
+          discountPercent: Number(document.getElementById("pc-disc").value),
+          maxUses: maxRaw ? parseInt(maxRaw, 10) : null
+        });
+        closeModal();
+        toast("Секретный промокод создан!");
+        routeApp();
+      } catch (err) {
+        toast(err.message, "error");
+        btn.disabled = false;
+      }
+    }
+
+    async function togglePromocode(promoId, isActive) {
+      try {
+        await callFn("togglePromocode", { promoId, isActive });
+        toast(isActive ? "Промокод включён" : "Промокод отключён");
+        routeApp();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    async function deletePromocode(promoId) {
+      if (!confirm("Удалить промокод?")) return;
+      try {
+        await callFn("deletePromocode", { promoId });
+        toast("Промокод удалён");
+        routeApp();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    /* ---------- 8.6 ЧАТЫ И ПРОМОКОДЫ В РЕАЛЬНОМ ВРЕМЕНИ ---------- */
+    async function startChatWithSeller(recipientId, productId = null) {
+      if (!state.user) return openAuthModal("login");
+      if (recipientId === state.user.uid) return toast("Нельзя начать чат с самим собой", "warn");
+      try {
+        const res = await callFn("openOrCreateChat", { recipientId, productId });
+        navigate("#chats/" + res.chatId);
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    function renderCurrentChatSidebar() {
+      const listEl = document.getElementById("chat-list-items");
+      if (!listEl || !state.user) return;
+      const activeId = (location.hash.split("/")[1]) || "";
+      if (!state.chats.length) {
+        listEl.innerHTML = `<div class="text-dim" style="padding:20px;text-align:center;">Диалогов пока нет.</div>`;
+        return;
+      }
+      listEl.innerHTML = state.chats.map(c => {
+        const otherId = (c.participants || []).find(id => id !== state.user.uid) || state.user.uid;
+        const meta = c.participantMeta?.[otherId] || { nickname: "Пользователь" };
+        const unread = Number(c.unreadCount?.[state.user.uid] || 0);
+        return `
+          <div class="chat-item ${c.id === activeId ? "active" : ""}" onclick="navigate('#chats/${esc(c.id)}')">
+            ${renderAvatar(meta.avatarUrl, meta.nickname)}
+            <div style="flex:1; min-width:0;">
+              <div class="flex items-center justify-between gap-1">
+                <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(meta.nickname)}</strong>
+                ${unread > 0 ? `<span class="pill pill-green">${unread}</span>` : ""}
+              </div>
+              <div class="text-dim" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                ${esc(c.lastMessage || (c.productTitle ? "Товар: " + c.productTitle : "Нет сообщений"))}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderChatsPage(el, chatId = "") {
+      if (!state.user) {
+        el.innerHTML = `<div class="empty-state mt-3">Войдите, чтобы открыть чаты.<br><button class="btn btn-primary mt-2" onclick="openAuthModal('login')">Войти</button></div>`;
+        return;
+      }
+
+      const activeChat = state.chats.find(c => c.id === chatId) || null;
+      const otherId = activeChat ? (activeChat.participants || []).find(id => id !== state.user.uid) : null;
+      const otherMeta = activeChat ? (activeChat.participantMeta?.[otherId] || { nickname: "Пользователь" }) : null;
+      const sellerProds = otherId ? state.products.filter(p => p.sellerId === otherId) : [];
+
+      el.innerHTML = `
+        <div class="chat-layout ${chatId ? "has-active" : ""} anim-fade">
+          <aside class="chat-sidebar">
+            <div style="padding:14px 16px; border-bottom:1px solid var(--border); font-weight:800;">💬 Сообщения</div>
+            <div id="chat-list-items" class="chat-list"></div>
+          </aside>
+
+          <section class="chat-main">
+            ${activeChat ? `
+              <div class="chat-header">
+                <div class="flex items-center gap-2">
+                  <button class="btn btn-sm btn-ghost" style="display:none;" id="chat-back-btn" onclick="navigate('#chats')">←</button>
+                  ${renderAvatar(otherMeta.avatarUrl, otherMeta.nickname)}
+                  <div>
+                    <a href="#profile/${esc(otherId)}" style="font-weight:800;">${esc(otherMeta.nickname)}</a>
+                    <div class="text-dim" style="font-size:11.5px;">Секретный промокод можно отправить прямо в чат</div>
+                  </div>
+                </div>
+                <a href="#profile/${esc(otherId)}" class="btn btn-sm btn-soft">Профиль</a>
+              </div>
+
+              <div class="chat-product-bar">
+                <div class="flex items-center gap-2" style="min-width:0;">
+                  <span>📦</span>
+                  ${activeChat.productId ? `
+                    <a href="#product/${esc(activeChat.productId)}" style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                      ${esc(activeChat.productTitle || "Выбранный товар")}
+                    </a>
+                  ` : `<span class="text-muted">Товар к диалогу не выбран</span>`}
+                </div>
+                ${sellerProds.length ? `
+                  <select id="chat-prod-select" class="select" style="width:auto;max-width:210px;padding:4px 8px;font-size:12px;"
+                          onchange="attachProductToChat('${esc(activeChat.id)}', this.value)">
+                    <option value="">Выбрать товар продавца...</option>
+                    ${sellerProds.map(sp => `<option value="${esc(sp.id)}" ${activeChat.productId === sp.id ? "selected" : ""}>${esc(sp.title)}</option>`).join("")}
+                  </select>
+                ` : ""}
+              </div>
+
+              <div id="chat-messages-feed" class="chat-messages"></div>
+
+              <form class="chat-composer" onsubmit="handleSendChatMsg(event, '${esc(activeChat.id)}', false)">
+                <button type="button" class="btn btn-soft btn-sm" title="Отправить секретный промокод" onclick="openChatPromoPopover('${esc(activeChat.id)}')">
+                  🎟️ <span class="hide-mobile">Промокод</span>
+                </button>
+                <input id="chat-msg-input" class="input" placeholder="Напишите сообщение или секретный промокод..." autocomplete="off" />
+                <button class="btn btn-primary" type="submit">Отправить</button>
+              </form>
+            ` : `
+              <div class="empty-state" style="margin:auto;border:none;background:transparent;">
+                Выберите диалог слева или напишите продавцу со страницы товара.
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+
+      renderCurrentChatSidebar();
+      if (window.innerWidth <= 900 && document.getElementById("chat-back-btn")) {
+        document.getElementById("chat-back-btn").style.display = "inline-flex";
+      }
+
+      if (chatId && db) {
+        callFn("markChatRead", { chatId }).catch(() => {});
+        const uMsg = db.collection("chats").doc(chatId).collection("messages")
+          .orderBy("createdAt", "asc").limit(200)
+          .onSnapshot(snap => {
+            const feed = document.getElementById("chat-messages-feed");
+            if (!feed) return;
+            const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            feed.innerHTML = msgs.length ? msgs.map(m => {
+              if (m.senderId === "system") {
+                return `
+                  <div class="msg-row system">
+                    <div class="msg-system-card">
+                      <div>${esc(m.text)}</div>
+                      ${m.meta?.productId ? `<a href="#product/${esc(m.meta.productId)}" class="btn btn-sm btn-primary mt-1">Перейти к товару со скидкой</a>` : ""}
+                    </div>
+                    <div class="msg-time">${fmtDate(m.createdAt, true)}</div>
+                  </div>
+                `;
+              }
+              const isMe = m.senderId === state.user.uid;
+              return `
+                <div class="msg-row ${isMe ? "me" : "them"}">
+                  <div class="msg-bubble">${esc(m.text)}</div>
+                  <div class="msg-time">${fmtDate(m.createdAt, true)}</div>
+                </div>
+              `;
+            }).join("") : `<div class="text-dim" style="margin:auto;">Начните переписку с продавцом!</div>`;
+            feed.scrollTop = feed.scrollHeight;
+            if (activeChat && Number(activeChat.unreadCount?.[state.user.uid] || 0) > 0) {
+              callFn("markChatRead", { chatId }).catch(() => {});
+            }
+          });
+        state.unsubs.page.push(uMsg);
+      }
+    }
+
+    async function attachProductToChat(chatId, productId) {
+      if (!productId) return;
+      const otherId = state.chats.find(c => c.id === chatId)?.participants?.find(id => id !== state.user.uid);
+      if (!otherId) return;
+      await callFn("openOrCreateChat", { recipientId: otherId, productId });
+    }
+
+    async function handleSendChatMsg(e, chatId, isPromoSubmission = false, overrideText = null) {
+      if (e) e.preventDefault();
+      const inp = document.getElementById("chat-msg-input");
+      const text = (overrideText !== null ? overrideText : inp?.value || "").trim();
+      if (!text) return;
+      if (overrideText === null && inp) inp.value = "";
+
+      const selectedProdId = document.getElementById("chat-prod-select")?.value || null;
+      try {
+        const res = await callFn("sendChatMessage", {
+          chatId,
+          text,
+          productId: selectedProdId,
+          isPromoSubmission
+        });
+        if (res.promoApplied) {
+          toast(`Промокод активирован! Скидка -${res.promoApplied.discountPercent}%`);
+        } else if (res.promoError) {
+          toast(res.promoError, "error");
+        }
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    function openChatPromoPopover(chatId) {
+      openModal("Отправить секретный промокод", `
+        <form onsubmit="event.preventDefault(); const c=document.getElementById('chat-promo-code').value.trim(); closeModal(); handleSendChatMsg(null, '${esc(chatId)}', true, c);">
+          <p class="text-muted mb-2">Сервер проверит промокод на принадлежность продавцу и автоматически применит скидку к подходящему товару.</p>
+          <div class="form-group">
+            <label class="form-label">Секретный промокод</label>
+            <input id="chat-promo-code" class="input mono" required placeholder="Введите код..." oninput="this.value=this.value.toUpperCase()" />
+          </div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Отправить и проверить код</button>
+        </form>
+      `);
+    }
+
+    /* ---------- 8.7 ФИНАНСЫ И ЗАКАЗЫ ---------- */
+    let finTab = "purchases";
+
+    async function renderFinancesPage(el) {
+      if (!state.user) {
+        el.innerHTML = `<div class="empty-state mt-3">Войдите в аккаунт для доступа к финансам.<br><button class="btn btn-primary mt-2" onclick="openAuthModal('login')">Войти</button></div>`;
+        return;
+      }
+      const p = state.profile || {};
+      el.innerHTML = `
+        <div class="section-head">
+          <h1 class="section-title">💳 Финансы и операции</h1>
+          <button class="btn btn-primary btn-sm" onclick="openSupportModal('balance_request')">➕ Запросить пополнение через поддержку</button>
+        </div>
+
+        <div class="grid-kpi mb-2">
+          <div class="kpi-card">
+            <div class="kpi-label">Доступный баланс</div>
+            <div class="kpi-val text-primary">${fmtMoney(p.balance || 0)}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Всего заработано</div>
+            <div class="kpi-val">${fmtMoney(p.totalEarned || 0)}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Всего потрачено</div>
+            <div class="kpi-val">${fmtMoney(p.totalSpent || 0)}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Комиссия площадки</div>
+            <div class="kpi-val text-primary">0%</div>
+          </div>
+        </div>
+
+        <div class="card mb-3" style="background:var(--accent-soft); border-color:var(--accent);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong>Информация о пополнении баланса:</strong>
+              <span class="text-muted"> Для реальных денежных переводов требуется подключение стороннего платёжного провайдера на сервере (фиктивные платежи отключены). На данный момент пополнение выполняется администратором через заявку в поддержку с фиксацией в финансовом журнале.</span>
+            </div>
+            <button class="btn btn-accent btn-sm" onclick="openSupportModal('balance_request')">Создать заявку</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn ${finTab === "purchases" ? "active" : ""}" onclick="finTab='purchases'; renderFinancesPage(document.getElementById('app-main'))">🛒 Мои покупки</button>
+          <button class="tab-btn ${finTab === "ledger" ? "active" : ""}" onclick="finTab='ledger'; renderFinancesPage(document.getElementById('app-main'))">📒 История операций</button>
+        </div>
+
+        <div id="fin-tab-content"><div class="card">Загрузка...</div></div>
+      `;
+
+      const box = document.getElementById("fin-tab-content");
+      if (finTab === "purchases") {
+        const snap = await db.collection("orders").where("buyerId", "==", state.user.uid).orderBy("createdAt", "desc").limit(100).get();
+        const orders = snap.docs.map(d => {
+          const obj = { id: d.id, ...d.data() };
+          state.ordersCache[obj.id] = obj;
+          return obj;
+        });
+        box.innerHTML = orders.length ? orders.map(o => `
+          <div class="card mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <a href="#product/${esc(o.productId)}" style="font-weight:800;font-size:16px;">${esc(o.productTitle)}</a>
+                <div class="text-dim" style="font-size:12.5px;">
+                  Продавец: <a href="#profile/${esc(o.sellerId)}" class="text-primary">${esc(o.sellerNickname)}</a> • Кол-во: ${Number(o.quantity)} • ${fmtDate(o.createdAt, true)}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="mono" style="font-weight:800;font-size:16px;">-${fmtMoney(o.totalAmount)}</span>
+                <button class="btn btn-sm btn-soft" onclick="startChatWithSeller('${esc(o.sellerId)}', '${esc(o.productId)}')">💬 Чат</button>
+                ${!o.reviewed
+                  ? `<button class="btn btn-sm btn-primary" onclick="openReviewModal('${esc(o.id)}')">⭐ Отзыв</button>`
+                  : `<span class="pill pill-green">✓ Отзыв оставлен</span>`}
+              </div>
+            </div>
+            ${o.deliveryContent ? `
+              <div class="mt-2" style="background:var(--bg-input);padding:10px 12px;border-radius:10px;border:1px solid var(--border);">
+                <div class="text-dim" style="font-size:11.5px;font-weight:700;">Выданные данные:</div>
+                <div class="mono" style="white-space:pre-wrap;font-size:12.5px;margin-top:4px;">${esc(o.deliveryContent)}</div>
+              </div>
+            ` : ""}
+          </div>
+        `).join("") : `<div class="empty-state">У вас пока нет покупок.</div>`;
+      } else {
+        const snap = await db.collection("transactions").where("userId", "==", state.user.uid).orderBy("createdAt", "desc").limit(150).get();
+        const txs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        box.innerHTML = txs.length ? renderTransactionsTable(txs) : `<div class="empty-state">Операций пока нет.</div>`;
+      }
+    }
+
+    function renderTransactionsTable(txs, showUser = false) {
+      const typeLabels = {
+        purchase: `<span class="pill pill-red">Покупка</span>`,
+        sale: `<span class="pill pill-green">Продажа (0%)</span>`,
+        admin_credit: `<span class="pill pill-indigo">Начисление адм.</span>`,
+        admin_debit: `<span class="pill pill-amber">Списание адм.</span>`
+      };
+      return `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Дата</th>
+                ${showUser ? "<th>Пользователь</th>" : ""}
+                <th>Тип</th>
+                <th>Сумма</th>
+                <th>Баланс после</th>
+                <th>Причина / Детали</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${txs.map(t => `
+                <tr>
+                  <td>${fmtDate(t.createdAt, true)}</td>
+                  ${showUser ? `<td><a href="#profile/${esc(t.userId)}" class="text-primary">${esc(t.userNickname)}</a></td>` : ""}
+                  <td>${typeLabels[t.type] || esc(t.type)}</td>
+                  <td class="mono ${t.amount >= 0 ? "text-primary" : "text-danger"}" style="font-weight:800;">
+                    ${t.amount >= 0 ? "+" : ""}${fmtMoney(t.amount)}
+                  </td>
+                  <td class="mono">${fmtMoney(t.balanceAfter)}</td>
+                  <td>${esc(t.reason)}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /* ---------- 8.8 ОТЗЫВЫ ---------- */
+    function openReviewModal(orderId) {
+      const order = state.ordersCache[orderId];
+      if (!order) return toast("Данные заказа не найдены", "error");
+      openModal("Оставить отзыв о покупке", `
+        <form onsubmit="submitReviewForm(event, '${esc(order.id)}')">
+          <p class="text-muted mb-2">Товар: <strong>${esc(order.productTitle)}</strong></p>
+          <div class="form-group">
+            <label class="form-label">Оценка продавцу (от 1 до 5)</label>
+            <select id="rev-rating" class="select">
+              <option value="5">★★★★★ — 5 (Отлично)</option>
+              <option value="4">★★★★☆ — 4 (Хорошо)</option>
+              <option value="3">★★★☆☆ — 3 (Нормально)</option>
+              <option value="2">★★☆☆☆ — 2 (Плохо)</option>
+              <option value="1">★☆☆☆☆ — 1 (Ужасно)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Текст отзыва</label>
+            <textarea id="rev-text" class="textarea" required maxlength="1000" placeholder="Расскажите о качестве товара и скорости выдачи..."></textarea>
+          </div>
+          <button id="rev-btn" class="btn btn-primary" style="width:100%;" type="submit">Опубликовать отзыв</button>
+        </form>
+      `);
+    }
+
+    async function submitReviewForm(e, orderId) {
+      e.preventDefault();
+      const btn = document.getElementById("rev-btn");
+      btn.disabled = true;
+      try {
+        await callFn("submitReview", {
+          orderId,
+          rating: Number(document.getElementById("rev-rating").value),
+          text: document.getElementById("rev-text").value.trim()
+        });
+        closeModal();
+        toast("Спасибо! Отзыв опубликован.");
+        routeApp();
+      } catch (err) {
+        toast(err.message, "error");
+        btn.disabled = false;
+      }
+    }
+
+    /* ---------- 8.9 ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ ---------- */
+    async function renderProfilePage(el, targetUid) {
+      if (!targetUid || !db) return navigate("#home");
+      el.innerHTML = `<div class="card mt-3">Загрузка профиля...</div>`;
+
+      const isOwn = state.user && state.user.uid === targetUid;
+      const canSeePrivate = isOwn || state.isAdmin;
+
+      try {
+        const pubDoc = await db.collection("publicProfiles").doc(targetUid).get();
+        if (!pubDoc.exists) {
+          el.innerHTML = `<div class="empty-state mt-3">Пользователь не найден.</div>`;
+          return;
+        }
+        const pub = pubDoc.data();
+        let priv = null;
+        if (canSeePrivate) {
+          const privDoc = await db.collection("users").doc(targetUid).get();
+          if (privDoc.exists) priv = privDoc.data();
+        }
+
+        const userProds = state.products.filter(p => p.sellerId === targetUid);
+        const revSnap = await db.collection("reviews").where("sellerId", "==", targetUid).orderBy("createdAt", "desc").limit(40).get();
+        const revs = revSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        el.innerHTML = `
+          <div class="card mt-3 anim-fade">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                ${renderAvatar(pub.avatarUrl, pub.nickname, "avatar-lg")}
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h1 style="font-size:24px;font-weight:800;">${esc(pub.nickname)}</h1>
+                    ${pub.role === "admin" ? `<span class="pill pill-indigo">🛡️ Администратор</span>` : ""}
+                  </div>
+                  <div class="text-dim mt-1">На NigerPay с ${fmtDate(pub.createdAt)}</div>
+                  ${pub.bio ? `<p class="text-muted mt-1">${esc(pub.bio)}</p>` : ""}
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${isOwn ? `
+                  <label class="btn btn-soft btn-sm">
+                    📷 Сменить аватар
+                    <input type="file" accept="image/*" style="display:none;" onchange="handleAvatarUpload(this.files[0])" />
+                  </label>
+                  <button class="btn btn-soft btn-sm" onclick="openEditBioModal()">✏️ О себе</button>
+                ` : `
+                  <button class="btn btn-primary" onclick="startChatWithSeller('${esc(targetUid)}')">💬 Написать сообщение</button>
+                `}
+              </div>
+            </div>
+
+            <div class="grid-kpi mt-3">
+              ${canSeePrivate ? `
+                <div class="kpi-card" style="border-color:var(--primary);">
+                  <div class="kpi-label">Баланс ${isOwn ? "" : "(видно админу)"}</div>
+                  <div class="kpi-val text-primary">${fmtMoney(priv?.balance || 0)}</div>
+                </div>
+              ` : ""}
+              <div class="kpi-card">
+                <div class="kpi-label">Продаж</div>
+                <div class="kpi-val">${Number(pub.salesCount || 0)}</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Покупок</div>
+                <div class="kpi-val">${Number(pub.purchasesCount || 0)}</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Рейтинг продавца</div>
+                <div class="kpi-val">${pub.ratingCount > 0 ? `★ ${Number(pub.ratingAvg).toFixed(1)} (${pub.ratingCount})` : "Нет оценок"}</div>
+              </div>
+            </div>
+
+            ${state.isAdmin ? `
+              <div class="card mt-3" style="background:var(--accent-soft); border-color:var(--accent);">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <strong>🛡️ Панель администратора для профиля ${esc(pub.nickname)}</strong>
+                  <span class="mono text-dim" style="font-size:12px;">UID: ${esc(targetUid)} ${priv?.email ? `• ${esc(priv.email)}` : ""}</span>
+                </div>
+                <form class="flex flex-wrap gap-2 items-center" onsubmit="submitInlineAdminBalance(event, '${esc(targetUid)}')">
+                  <select id="adm-bal-op" class="select" style="width:145px;">
+                    <option value="credit">+ Начислить</option>
+                    <option value="debit">- Списать</option>
+                  </select>
+                  <input id="adm-bal-amt" type="number" step="0.01" min="0.01" class="input mono" style="width:140px;" required placeholder="Сумма ₽" />
+                  <input id="adm-bal-reason" class="input" style="flex:1;min-width:200px;" required placeholder="Причина изменения баланса (обязательно)..." />
+                  <button class="btn btn-accent" type="submit">Выполнить</button>
+                </form>
+              </div>
+            ` : ""}
+          </div>
+
+          <section>
+            <div class="section-head"><h2 class="section-title">📦 Товары пользователя (${userProds.length})</h2></div>
+            ${userProds.length ? `<div class="grid-products">${userProds.map(renderProductCard).join("")}</div>` : `<div class="empty-state">У пользователя нет активных товаров.</div>`}
+          </section>
+
+          <section>
+            <div class="section-head"><h2 class="section-title">⭐ Отзывы (${revs.length})</h2></div>
+            ${revs.length ? revs.map(r => `
+              <div class="card mb-2">
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center gap-2">
+                    ${renderAvatar(r.buyerAvatar, r.buyerNickname, "avatar-sm")}
+                    <strong>${esc(r.buyerNickname)}</strong>
+                    <span class="text-dim">• ${esc(r.productTitle)}</span>
+                  </div>
+                  <span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</span>
+                </div>
+                <p class="mt-1 text-muted">${esc(r.text)}</p>
+                <div class="text-dim mt-1" style="font-size:12px;">${fmtDate(r.createdAt)}</div>
+              </div>
+            `).join("") : `<div class="empty-state">Отзывов пока нет.</div>`}
+          </section>
+        `;
+      } catch (err) {
+        el.innerHTML = `<div class="empty-state mt-3">Ошибка: ${esc(err.message)}</div>`;
+      }
+    }
+
+    async function handleAvatarUpload(file) {
+      if (!file) return;
+      try {
+        toast("Загрузка аватара...", "info");
+        const avatarUrl = await uploadImageToStorage(file, "avatars");
+        await callFn("updateMyProfile", { avatarUrl });
+        toast("Аватар обновлён!");
+        routeApp();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    function openEditBioModal() {
+      openModal("Редактировать информацию о себе", `
+        <form onsubmit="event.preventDefault(); saveProfileBio();">
+          <div class="form-group">
+            <label class="form-label">О себе</label>
+            <textarea id="bio-input" class="textarea" maxlength="300">${esc(state.profile?.bio || "")}</textarea>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" type="submit">Сохранить</button>
+        </form>
+      `);
+    }
+
+    async function saveProfileBio() {
+      try {
+        await callFn("updateMyProfile", { bio: document.getElementById("bio-input").value.trim() });
+        closeModal();
+        toast("Профиль обновлён");
+        routeApp();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    async function submitInlineAdminBalance(e, targetUid) {
+      e.preventDefault();
+      const op = document.getElementById("adm-bal-op").value;
+      const amt = Number(document.getElementById("adm-bal-amt").value);
+      const reason = document.getElementById("adm-bal-reason").value.trim();
+      const signedAmount = op === "credit" ? amt : -amt;
+      try {
+        await callFn("adminAdjustBalance", {
+          targetUserId: targetUid,
+          amount: signedAmount,
+          reason,
+          idempotencyKey: uuid()
+        });
+        toast("Баланс обновлён и записан в журнал!");
+        routeApp();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    /* ---------- 8.10 ПОДДЕРЖКА ---------- */
+    function openSupportModal(presetReason = "purchase_issue") {
+      if (!state.user) return openAuthModal("login");
+      openModal("Новое обращение в поддержку", `
+        <form onsubmit="submitSupportTicket(event)">
+          <div class="form-group">
+            <label class="form-label">Причина обращения</label>
+            <select id="sup-reason" class="select" onchange="document.getElementById('sup-amount-wrap').style.display=this.value==='balance_request'?'flex':'none'">
+              ${Object.entries(SUPPORT_REASONS).map(([k, v]) => `<option value="${k}" ${presetReason === k ? "selected" : ""}>${esc(v)}</option>`).join("")}
+            </select>
+          </div>
+          <div id="sup-amount-wrap" class="form-group" style="display:${presetReason === "balance_request" ? "flex" : "none"};">
+            <label class="form-label">Запрашиваемая сумма (₽)</label>
+            <input id="sup-amount" type="number" min="1" step="0.01" class="input mono" placeholder="Например: 500" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Тема</label>
+            <input id="sup-subj" class="input" required maxlength="100" placeholder="Кратко опишите вопрос" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Подробное сообщение</label>
+            <textarea id="sup-desc" class="textarea" required maxlength="3000" placeholder="Опишите ситуацию..."></textarea>
+          </div>
+          <button id="sup-btn" class="btn btn-primary" style="width:100%;" type="submit">Отправить обращение</button>
+        </form>
+      `);
+    }
+
+    async function submitSupportTicket(e) {
+      e.preventDefault();
+      const btn = document.getElementById("sup-btn");
+      btn.disabled = true;
+      try {
+        const reason = document.getElementById("sup-reason").value;
+        const amtRaw = document.getElementById("sup-amount")?.value;
+        const res = await callFn("createSupportTicket", {
+          reason,
+          subject: document.getElementById("sup-subj").value.trim(),
+          description: document.getElementById("sup-desc").value.trim(),
+          requestedAmount: (reason === "balance_request" && amtRaw) ? Number(amtRaw) : null
+        });
+        closeModal();
+        toast("Обращение создано!");
+        navigate("#support/" + res.ticketId);
+      } catch (err) {
+        toast(err.message, "error");
+        btn.disabled = false;
+      }
+    }
+
+    function renderSupportPage(el, ticketId = "") {
+      if (!state.user) {
+        el.innerHTML = `<div class="empty-state mt-3">Войдите в аккаунт, чтобы создать обращение в поддержку.<br><button class="btn btn-primary mt-2" onclick="openAuthModal('login')">Войти</button></div>`;
+        return;
+      }
+
+      const activeTicket = state.myTickets.find(t => t.id === ticketId) || state.myTickets[0] || null;
+      const activeId = activeTicket?.id || "";
+
+      el.innerHTML = `
+        <div class="section-head">
+          <h1 class="section-title">🛟 Служба поддержки NigerPay</h1>
+          <button class="btn btn-primary btn-sm" onclick="openSupportModal()">+ Новое обращение</button>
+        </div>
+
+        <div class="chat-layout ${activeId ? "has-active" : ""}" style="min-height:480px;">
+          <aside class="chat-sidebar">
+            <div style="padding:14px 16px; border-bottom:1px solid var(--border); font-weight:800;">Мои обращения (${state.myTickets.length})</div>
+            <div class="chat-list">
+              ${state.myTickets.length ? state.myTickets.map(t => {
+                const st = TICKET_STATUS_META[t.status] || TICKET_STATUS_META.open;
+                return `
+                  <div class="chat-item ${t.id === activeId ? "active" : ""}" onclick="navigate('#support/${esc(t.id)}')">
+                    <div style="flex:1;min-width:0;">
+                      <div class="flex items-center justify-between gap-1">
+                        <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(t.subject)}</strong>
+                        <span class="pill ${st.cls}">${st.label}</span>
+                      </div>
+                      <div class="text-dim" style="font-size:12px;">${esc(t.reasonLabel)}</div>
+                    </div>
+                  </div>
+                `;
+              }).join("") : `<div style="padding:24px;text-align:center;" class="text-dim">Обращений пока нет.</div>`}
+            </div>
+          </aside>
+
+          <section class="chat-main">
+            ${activeTicket ? `
+              <div class="chat-header">
+                <div>
+                  <div style="font-weight:800;">${esc(activeTicket.subject)}</div>
+                  <div class="text-dim" style="font-size:12px;">
+                    ${esc(activeTicket.reasonLabel)}
+                    ${activeTicket.requestedAmount ? ` • Сумма: ${fmtMoney(activeTicket.requestedAmount)}` : ""}
+                  </div>
+                </div>
+                <span class="pill ${(TICKET_STATUS_META[activeTicket.status] || TICKET_STATUS_META.open).cls}">
+                  ${(TICKET_STATUS_META[activeTicket.status] || TICKET_STATUS_META.open).label}
+                </span>
+              </div>
+              <div id="sup-msg-feed" class="chat-messages"></div>
+              ${activeTicket.status !== "closed" ? `
+                <form class="chat-composer" onsubmit="sendSupportMsg(event, '${esc(activeTicket.id)}')">
+                  <input id="sup-msg-inp" class="input" placeholder="Напишите сообщение в поддержку..." required />
+                  <button class="btn btn-primary" type="submit">Отправить</button>
+                </form>
+              ` : `<div style="padding:12px;text-align:center;border-top:1px solid var(--border);" class="text-dim">Обращение закрыто</div>`}
+            ` : `<div class="empty-state" style="margin:auto;border:none;background:transparent;">Создайте обращение, если вам нужна помощь или начисление баланса.</div>`}
+          </section>
+        </div>
+      `;
+
+      if (activeId && db) {
+        const uSup = db.collection("supportTickets").doc(activeId).collection("messages")
+          .orderBy("createdAt", "asc").limit(200)
+          .onSnapshot(snap => {
+            const feed = document.getElementById("sup-msg-feed");
+            if (!feed) return;
+            feed.innerHTML = snap.docs.map(d => {
+              const m = d.data();
+              const isMe = m.senderId === state.user.uid;
+              return `
+                <div class="msg-row ${isMe ? "me" : "them"}">
+                  <div style="font-size:11px; color:var(--text-dim); margin-bottom:2px;">
+                    ${m.isAdmin ? "🛡️ Поддержка (Администратор)" : esc(m.senderNickname)}
+                  </div>
+                  <div class="msg-bubble">${esc(m.text)}</div>
+                  <div class="msg-time">${fmtDate(m.createdAt, true)}</div>
+                </div>
+              `;
+            }).join("");
+            feed.scrollTop = feed.scrollHeight;
+          });
+        state.unsubs.page.push(uSup);
+      }
+    }
+
+    async function sendSupportMsg(e, ticketId, isFromAdminModal = false) {
+      e.preventDefault();
+      const inp = document.getElementById(isFromAdminModal ? "adm-sup-inp" : "sup-msg-inp");
+      const text = inp.value.trim();
+      if (!text) return;
+      inp.value = "";
+      try {
+        await callFn("sendSupportMessage", { ticketId, text });
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+
+    /* ---------- 8.11 АДМИН-ПАНЕЛЬ ---------- */
+    let adminTab = "users";
+    let adminUserSearch = "";
+    let adminUsersList = [];
+
+    function renderAdminUsersTable() {
+      const wrap = document.getElementById("admin-users-wrap");
+      if (!wrap) return;
+      let users = [...adminUsersList];
+      if (adminUserSearch) {
+        const q = adminUserSearch.toLowerCase();
+        users = users.filter(u =>
+          (u.nickname || "").toLowerCase().includes(q) ||
+          (u.email || "").toLowerCase().includes(q) ||
+          u.id.toLowerCase().includes(q)
+        );
+      }
+      wrap.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Никнейм</th><th>Роль</th><th>Баланс</th><th>Продажи / Покупки</th><th>Регистрация</th><th>Действия</th></tr></thead>
+            <tbody>
+              ${users.map(u => `
+                <tr>
+                  <td><strong>${esc(u.nickname)}</strong><div class="mono text-dim" style="font-size:11px;">${esc(u.id)}</div></td>
+                  <td>${u.role === "admin" ? `<span class="pill pill-indigo">Admin</span>` : `<span class="pill pill-gray">User</span>`}</td>
+                  <td class="mono text-primary" style="font-weight:800;">${fmtMoney(u.balance || 0)}</td>
+                  <td>${Number(u.salesCount || 0)} / ${Number(u.purchasesCount || 0)}</td>
+                  <td>${fmtDate(u.createdAt)}</td>
+                  <td>
+                    <div class="flex gap-1">
+                      <a href="#profile/${esc(u.id)}" class="btn btn-sm btn-soft">👤 Профиль</a>
+                      <button class="btn btn-sm btn-accent" onclick="openAdminBalanceModal('${esc(u.id)}')">💳 Баланс</button>
+                    </div>
+                  </td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    async function renderAdminPage(el) {
+      if (!state.user || !state.isAdmin) {
+        el.innerHTML = `<div class="empty-state mt-3">Доступ разрешён только администраторам.<br><button class="btn btn-accent mt-2" onclick="openAuthModal('admin')">Вход администратора</button></div>`;
+        return;
+      }
+
+      el.innerHTML = `
+        <div class="section-head">
+          <h1 class="section-title">🛡️ Админ-панель NigerPay</h1>
+          <span class="pill pill-indigo">Серверная проверка прав активна</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn ${adminTab === "users" ? "active" : ""}" onclick="adminTab='users'; renderAdminPage(document.getElementById('app-main'))">👥 Пользователи</button>
+          <button class="tab-btn ${adminTab === "tickets" ? "active" : ""}" onclick="adminTab='tickets'; renderAdminPage(document.getElementById('app-main'))">🛟 Обращения</button>
+          <button class="tab-btn ${adminTab === "products" ? "active" : ""}" onclick="adminTab='products'; renderAdminPage(document.getElementById('app-main'))">📦 Товары (${state.products.length})</button>
+          <button class="tab-btn ${adminTab === "ledger" ? "active" : ""}" onclick="adminTab='ledger'; renderAdminPage(document.getElementById('app-main'))">📒 Финансовый журнал</button>
+          <button class="tab-btn ${adminTab === "categories" ? "active" : ""}" onclick="adminTab='categories'; renderAdminPage(document.getElementById('app-main'))">📂 Категории</button>
+        </div>
+
+        <div id="admin-tab-body"><div class="card">Загрузка данных...</div></div>
+      `;
+
+      const body = document.getElementById("admin-tab-body");
+
+      if (adminTab === "users") {
+        const snap = await db.collection("users").orderBy("createdAt", "desc").limit(200).get();
+        adminUsersList = snap.docs.map(d => {
+          const obj = { id: d.id, ...d.data() };
+          state.adminUsersCache[obj.id] = obj;
+          return obj;
+        });
+        body.innerHTML = `
+          <div class="flex gap-2 mb-2">
+            <input class="input" placeholder="Поиск пользователя по никнейму, UID или Gmail..."
+                   value="${esc(adminUserSearch)}" oninput="adminUserSearch=this.value; renderAdminUsersTable()" />
+          </div>
+          <div id="admin-users-wrap"></div>
+        `;
+        renderAdminUsersTable();
+      } else if (adminTab === "tickets") {
+        const snap = await db.collection("supportTickets").orderBy("updatedAt", "desc").limit(100).get();
+        const tickets = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        body.innerHTML = tickets.length ? `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Обновлено</th><th>Пользователь</th><th>Причина</th><th>Тема</th><th>Статус</th><th>Действия</th></tr></thead>
+              <tbody>
+                ${tickets.map(t => {
+                  const st = TICKET_STATUS_META[t.status] || TICKET_STATUS_META.open;
+                  return `
+                    <tr>
+                      <td>${fmtDate(t.updatedAt, true)}</td>
+                      <td>
+                        <a href="#profile/${esc(t.userId)}" class="text-primary" style="font-weight:700;">${esc(t.userNickname)}</a>
+                      </td>
+                      <td>${esc(t.reasonLabel)}${t.requestedAmount ? `<div class="mono text-primary" style="font-size:12px;">Запрос: ${fmtMoney(t.requestedAmount)}</div>` : ""}</td>
+                      <td><strong>${esc(t.subject)}</strong></td>
+                      <td><span class="pill ${st.cls}">${st.label}</span></td>
+                      <td>
+                        <div class="flex gap-1">
+                          <button class="btn btn-sm btn-primary" onclick="openAdminTicketModal('${esc(t.id)}')">💬 Ответить</button>
+                          <a href="#profile/${esc(t.userId)}" class="btn btn-sm btn-soft">👤 Профиль</a>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="empty-state">Обращений в поддержку нет.</div>`;
+      } else if (adminTab === "products") {
+        body.innerHTML = state.products.length ? `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Товар</th><th>Продавец</th><th>Категория</th><th>Цена</th><th>Скидка</th><th>Остаток</th><th>Действия</th></tr></thead>
+              <tbody>
+                ${state.products.map(p => `
+                  <tr>
+                    <td><a href="#product/${esc(p.id)}" style="font-weight:700;">${esc(p.title)}</a></td>
+                    <td><a href="#profile/${esc(p.sellerId)}">${esc(p.sellerNickname)}</a></td>
+                    <td>${esc(p.categoryName)}</td>
+                    <td class="mono">${fmtMoney(p.finalPrice ?? p.price)}</td>
+                    <td>${p.discountPercent > 0 ? `-${p.discountPercent}%` : "—"}</td>
+                    <td>${Number(p.stock)}</td>
+                    <td><button class="btn btn-sm btn-danger" onclick="confirmDeleteProduct('${esc(p.id)}')">Удалить</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : `<div class="empty-state">Товаров нет.</div>`;
+      } else if (adminTab === "ledger") {
+        const snap = await db.collection("transactions").orderBy("createdAt", "desc").limit(200).get();
+        const txs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        body.innerHTML = txs.length ? renderTransactionsTable(txs, true) : `<div class="empty-state">Операций пока нет.</div>`;
+      } else if (adminTab === "categories") {
+        body.innerHTML = `
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-muted">Управление всеми категориями площадки</span>
+            <button class="btn btn-primary btn-sm" onclick="openCategoryModal()">+ Создать категорию</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Иконка</th><th>Название</th><th>Автор</th><th>Действия</th></tr></thead>
+              <tbody>
+                ${state.categories.map(c => `
+                  <tr>
+                    <td style="font-size:20px;">${esc(c.icon || "📁")}</td>
+                    <td><strong>${esc(c.name)}</strong></td>
+                    <td>${esc(c.createdByNickname || "Система")}</td>
+                    <td>
+                      <div class="flex gap-1">
+                        <button class="btn btn-sm btn-soft" onclick="openCategoryModalById('${esc(c.id)}')">✏️</button>
+                        <button class="btn btn-sm btn-danger" onclick="confirmDeleteCategory('${esc(c.id)}')">🗑️</button>
+                      </div>
+                    </td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    function openAdminBalanceModal(userId) {
+      const u = state.adminUsersCache[userId] || { nickname: userId, balance: 0 };
+      openModal(`Изменить баланс: ${u.nickname}`, `
+        <form onsubmit="submitAdminModalBalance(event, '${esc(userId)}')">
+          <div class="card mb-2" style="background:var(--bg-input); padding:12px;">
+            Текущий баланс пользователя: <strong class="mono text-primary">${fmtMoney(u.balance || 0)}</strong>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Операция</label>
+            <select id="adm-m-op" class="select">
+              <option value="credit">+ Начислить средства</option>
+              <option value="debit">- Списать средства</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Сумма (₽)</label>
+            <input id="adm-m-amt" type="number" step="0.01" min="0.01" class="input mono" required placeholder="1000" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Причина (обязательно фиксируется в журнале)</label>
+            <input id="adm-m-reason" class="input" required maxlength="240" placeholder="Например: Пополнение по обращению в поддержку" />
+          </div>
+          <button id="adm-m-btn" class="btn btn-accent" style="width:100%;" type="submit">Подтвердить операцию</button>
+        </form>
+      `);
+    }
+
+    async function submitAdminModalBalance(e, userId) {
+      e.preventDefault();
+      const btn = document.getElementById("adm-m-btn");
+      btn.disabled = true;
+      const op = document.getElementById("adm-m-op").value;
+      const amt = Number(document.getElementById("adm-m-amt").value);
+      const reason = document.getElementById("adm-m-reason").value.trim();
+      try {
+        await callFn("adminAdjustBalance", {
+          targetUserId: userId,
+          amount: op === "credit" ? amt : -amt,
+          reason,
+          idempotencyKey: uuid()
+        });
+        closeModal();
+        toast("Баланс успешно изменён!");
+        routeApp();
+      } catch (err) {
+        toast(err.message, "error");
+        btn.disabled = false;
+      }
+    }
+
+    async function openAdminTicketModal(ticketId) {
+      const tDoc = await db.collection("supportTickets").doc(ticketId).get();
+      if (!tDoc.exists) return;
+      const t = { id: tDoc.id, ...tDoc.data() };
+
+      openModal(`Обращение: ${t.subject}`, `
+        <div class="card mb-2" style="background:var(--bg-input); padding:12px;">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div>Пользователь: <strong>${esc(t.userNickname)}</strong></div>
+              <div class="text-dim" style="font-size:12px;">${esc(t.reasonLabel)} ${t.requestedAmount ? `• Запрошено: ${fmtMoney(t.requestedAmount)}` : ""}</div>
+            </div>
+            <div class="flex gap-2 items-center flex-wrap">
+              <button class="btn btn-sm btn-accent" onclick="closeModal(); navigate('#profile/${esc(t.userId)}')">👤 Открыть профиль пользователя</button>
+              <select class="select" style="width:auto;padding:5px 10px;" onchange="changeTicketStatus('${esc(t.id)}', this.value)">
+                ${Object.entries(TICKET_STATUS_META).map(([k, v]) => `<option value="${k}" ${t.status === k ? "selected" : ""}>${v.label}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="adm-sup-feed" style="max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--bg);border-radius:12px;border:1px solid var(--border);margin-bottom:12px;"></div>
+
+        <form class="flex gap-2" onsubmit="sendSupportMsg(event, '${esc(t.id)}', true)">
+          <input id="adm-sup-inp" class="input" placeholder="Ответ администратора..." required />
+          <button class="btn btn-primary" type="submit">Отправить</button>
+        </form>
+      `, { wide: true });
+
+      const unsub = db.collection("supportTickets").doc(ticketId).collection("messages")
+        .orderBy("createdAt", "asc").limit(150)
+        .onSnapshot(snap => {
+          const feed = document.getElementById("adm-sup-feed");
+          if (!feed) { unsub(); return; }
+          feed.innerHTML = snap.docs.map(d => {
+            const m = d.data();
+            return `
+              <div class="msg-row ${m.isAdmin ? "me" : "them"}">
+                <div style="font-size:11px;color:var(--text-dim);margin-bottom:2px;">${m.isAdmin ? "🛡️ Вы (Админ)" : esc(m.senderNickname)}</div>
+                <div class="msg-bubble">${esc(m.text)}</div>
+              </div>
+            `;
+          }).join("");
+          feed.scrollTop = feed.scrollHeight;
+        });
+    }
+
+    async function changeTicketStatus(ticketId, status) {
+      try {
+        await callFn("updateSupportTicketStatus", { ticketId, status });
+        toast("Статус обращения обновлён");
+        routeApp();
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    }
+  </script>
+</body>
+</html>
